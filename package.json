@@ -1,0 +1,22 @@
+{
+  "name": "monopoly",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/engine",
+    "packages/protocol",
+    "packages/server",
+    "packages/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @monopoly/server & npm run dev --workspace @monopoly/web",
+    "build": "npm run build --workspace @monopoly/web && npm run build --workspace @monopoly/server",
+    "start": "npm run start --workspace @monopoly/server",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
