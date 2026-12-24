@@ -88,6 +88,10 @@
   gap: 10px;
 }
 
+.body:empty {
+  display: none;
+}
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -118,6 +122,17 @@
 
 .secondary > * {
   flex: 1;
+}
+
+.takeovers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.takeovers > * {
+  flex: 1 1 160px;
+  min-width: 0;
 }
 
 .hint {

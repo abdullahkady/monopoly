@@ -169,3 +169,8 @@
   color: var(--text-3);
   font-size: 13.5px;
 }
+
+.takeover {
+  display: flex;
+  padding: 0 12px 12px 14px;
+}

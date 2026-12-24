@@ -91,6 +91,8 @@ export function Segmented<T extends string>({
  * Number input with -/+ buttons. The value is committed (clamped) on blur/Enter and immediately for
  * the buttons. `onInput`, if given, also receives every valid value while typing (range-clamped),
  * so drafts can update live; the parent decides whether to debounce remote updates.
+ * Outside changes of `value` replace the text unless the user has typed since the last commit;
+ * changing `resync` always replaces it (e.g. after the server refused the typed value).
  */
 export function Stepper({
   value,
@@ -104,6 +106,7 @@ export function Stepper({
   suffix,
   disabled,
   format,
+  resync,
 }: {
   value: number;
   onCommit(v: number): void;
@@ -117,20 +120,27 @@ export function Stepper({
   disabled?: boolean;
   /** Display transform for the input (e.g. 0.1 → 10 for percentages); `parse` reverses it. */
   format?: { toInput(v: number): number; fromInput(v: number): number };
+  resync?: number;
 }) {
   const shown = format ? format.toInput(value) : value;
   const [draft, setDraft] = useState(String(shown));
-  const focused = useRef(false);
-  // Outside changes replace the text, but never while the user is typing in it.
+  /** The user typed something that hasn't been committed yet. */
+  const editing = useRef(false);
+  const lastResync = useRef(resync);
   useEffect(() => {
-    if (!focused.current) setDraft(String(shown));
-  }, [shown]);
+    if (lastResync.current !== resync) {
+      lastResync.current = resync;
+      editing.current = false;
+    }
+    if (!editing.current) setDraft(String(shown));
+  }, [shown, resync]);
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
   const parse = (raw: string) => {
     const n = Number(raw);
     return Number.isFinite(n) && raw.trim() !== '' ? clamp(format ? format.fromInput(n) : n) : null;
   };
   const commit = (raw: string) => {
+    editing.current = false;
     const next = parse(raw);
     if (next === null) return setDraft(String(shown));
     setDraft(String(format ? format.toInput(next) : next));
@@ -154,15 +164,12 @@ export function Stepper({
           value={draft}
           disabled={disabled}
           onChange={(e) => {
+            editing.current = true;
             setDraft(e.target.value);
             const next = onInput ? parse(e.target.value) : null;
             if (next !== null) onInput?.(next);
           }}
-          onFocus={() => (focused.current = true)}
-          onBlur={(e) => {
-            focused.current = false;
-            commit(e.target.value);
-          }}
+          onBlur={(e) => commit(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
           }}

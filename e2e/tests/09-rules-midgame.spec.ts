@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { closeAll, knownBug, newDevice, RULE, setupRoom } from '../helpers/app';
+import { closeAll, newDevice, RULE, setupRoom } from '../helpers/app';
 
 /** Host: pause, open "Rules & menu" from the pause overlay and switch the rule editor on. */
 async function openRuleEditorWhilePaused(page: Page) {
@@ -52,21 +52,20 @@ test('host changes the jail fine while paused; everyone sees it and the game use
   }
 });
 
-test('"Houses in bank" cannot be changed mid-game (locked or refused, UI shows the real value)', async ({ browser }, testInfo) => {
-  knownBug('APP BUG: after the server refuses the change, the focused field keeps showing the refused value');
+test('"Houses in bank" cannot be changed mid-game (locked, UI shows the real value)', async ({ browser }, testInfo) => {
   const a = await newDevice(browser, testInfo, 'Alice');
   try {
     await setupRoom({ host: a, bots: 1, rules: { [RULE.botSpeed]: 300 }, roomName: 'Rules room' });
     const { menu } = await openRuleEditorWhilePaused(a.page);
     const houses = menu.getByRole('textbox', { name: RULE.housesInBank, exact: true });
     await expect(houses).toHaveValue('32');
-    if (await houses.isEnabled()) {
-      testInfo.annotations.push({ type: 'ux', description: '"Houses in bank" is editable mid-game; refused only after submit.' });
-      await houses.fill('20');
-      await houses.press('Enter');
-      await expect(a.page.getByRole('alert').filter({ hasText: /before the game starts/i })).toBeVisible();
-      await expect(houses, 'field should show the value actually in effect').toHaveValue('32', { timeout: 3_000 });
-    }
+    await expect(houses).toBeDisabled();
+    await expect(menu.getByRole('button', { name: `Increase ${RULE.housesInBank}` })).toBeDisabled();
+    await expect(menu.getByRole('textbox', { name: RULE.startingCash, exact: true })).toBeDisabled();
+    await expect(menu.getByText('Locked once the game starts').first()).toBeVisible();
+    // Rules that may change mid-game stay editable.
+    await expect(menu.getByRole('textbox', { name: RULE.jailFine, exact: true })).toBeEnabled();
+    await expect(a.page.getByRole('alert')).toHaveCount(0);
   } finally {
     await closeAll([a]);
   }

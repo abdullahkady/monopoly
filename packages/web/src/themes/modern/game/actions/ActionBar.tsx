@@ -1,13 +1,30 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { formatMoney, spaceName, useGame, useLegal, useRoomTimers } from '../../../../core';
+import { formatMoney, spaceName, useGame, useLegal, useRoomTimers, useTapGuard, type LegalActions } from '../../../../core';
 import { Button } from '../../ui/Button';
 import { Spinner } from '../../ui/controls';
 import { TokenAvatar } from '../../ui/TokenAvatar';
 import { useGameUi } from '../GameUi';
 import { SeatSwitcher } from './SeatSwitcher';
-import { SpectatorActions } from './SpectatorActions';
+import { ReclaimActions, SpectatorActions } from './SpectatorActions';
 import { ManageTradeRow, TurnActions } from './TurnActions';
 import styles from './ActionBar.module.css';
+
+/** Which decision buttons TurnActions shows; when it changes, the rows below them move. */
+function decisionShape(legal: LegalActions | null): string {
+  if (!legal) return '';
+  return [
+    legal.canRoll,
+    legal.canEndTurn,
+    legal.canBuy || legal.canDecline,
+    !!legal.canChooseIncomeTax,
+    legal.canPayDebt || legal.canDeclareBankruptcy,
+    legal.mortgageDecisions.length > 0,
+    legal.canPayJailFine,
+    legal.canUseJailCard,
+  ]
+    .map(Number)
+    .join('');
+}
 
 export function ActionBar({ code }: { code: string }) {
   const g = useGame(code);
@@ -16,6 +33,9 @@ export function ActionBar({ code }: { code: string }) {
   const timers = useRoomTimers(code);
   const ui = useGameUi();
   const game = g.game;
+  const key = `${g.activeSeat?.playerId ?? 'none'}-${game?.phase}-${g.finished}`;
+  // The second tap of a double-tap must not land on whatever slid under the finger (Buy, Trade, ...).
+  const tapGuard = useTapGuard(`${key}:${g.paused}:${g.isMyTurn ? decisionShape(legal) : ''}`);
   if (!game) return null;
 
   const actorPlayer = g.controlledPlayer;
@@ -43,15 +63,15 @@ export function ActionBar({ code }: { code: string }) {
   } else {
     title = 'Watching';
   }
-
-  const key = `${g.activeSeat?.playerId ?? 'none'}-${game.phase}-${g.finished}`;
+  const showAuction = !!game.auction && !g.paused;
+  const showTurn = !g.isSpectator && !!legal && !!actorPlayer && !g.finished;
 
   return (
     <div className={styles.bar} data-my-turn={(g.isMyTurn && !g.paused) || undefined} style={{ ['--c' as string]: who?.color ?? 'var(--accent)' }}>
       <div className={styles.head}>
         {who && <TokenAvatar token={who.token} color={who.color} size={34} ring={g.isMyTurn} />}
         <div className={styles.titles}>
-          <span className={styles.title}>
+          <span className={styles.title} data-testid="action-title">
             {title}
             {!g.isMyTurn && waiting && !g.paused && !g.finished && <Spinner size={13} />}
           </span>
@@ -69,14 +89,15 @@ export function ActionBar({ code }: { code: string }) {
         <motion.div
           key={key}
           className={styles.body}
+          onClickCapture={tapGuard.onClickCapture}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
+          exit={{ opacity: 0, y: -8, pointerEvents: 'none' }}
           transition={{ duration: 0.18 }}
         >
-          {game.auction && !g.paused && (
+          {showAuction && (
             <Button variant="soft" icon="gavel" block onClick={() => ui.open({ kind: 'auction' })}>
-              Auction: {spaceName(game.auction.space)} · {formatMoney(game.auction.highestBid)}
+              Auction: {spaceName(game.auction!.space)} · {formatMoney(game.auction!.highestBid)}
             </Button>
           )}
           {g.finished && (
@@ -84,20 +105,16 @@ export function ActionBar({ code }: { code: string }) {
               Final standings
             </Button>
           )}
-          {g.isSpectator ? (
-            <SpectatorActions code={code} />
-          ) : (
-            legal &&
-            actorPlayer &&
-            !g.finished && (
-              <>
-                {g.isMyTurn && <TurnActions code={code} legal={legal} player={actorPlayer} />}
-                <ManageTradeRow code={code} legal={legal} />
-              </>
-            )
+          {showTurn && legal && actorPlayer && (
+            <>
+              {g.isMyTurn && <TurnActions code={code} legal={legal} player={actorPlayer} />}
+              <ManageTradeRow code={code} legal={legal} />
+            </>
           )}
         </motion.div>
       </AnimatePresence>
+      {/* Outside the keyed body: it must not remount (and lose an open confirm) on every game step. */}
+      {g.isSpectator ? <SpectatorActions code={code} /> : !g.finished && <ReclaimActions code={code} />}
     </div>
   );
 }

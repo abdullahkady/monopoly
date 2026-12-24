@@ -17,11 +17,13 @@ export interface SheetProps {
   dismissible?: boolean;
   /** Extra class for the panel. */
   className?: string;
+  /** data-testid of the panel. */
+  testId?: string;
   children?: ReactNode;
 }
 
 /** Modal dialog: a bottom sheet on phones, a centred card on wider screens. */
-export function Sheet({ open, onClose, title, subtitle, header, footer, size = 'md', dismissible, className, children }: SheetProps) {
+export function Sheet({ open, onClose, title, subtitle, header, footer, size = 'md', dismissible, className, testId, children }: SheetProps) {
   const canDismiss = (dismissible ?? true) && !!onClose;
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
@@ -69,6 +71,7 @@ export function Sheet({ open, onClose, title, subtitle, header, footer, size = '
             aria-labelledby={title ? titleId : undefined}
             tabIndex={-1}
             className={[styles.panel, styles[size], className].filter(Boolean).join(' ')}
+            data-testid={testId}
             initial={{ opacity: 0, y: 48, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 48, scale: 0.98 }}

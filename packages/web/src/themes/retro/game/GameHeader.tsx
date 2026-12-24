@@ -27,7 +27,10 @@ export function GameHeader({ code }: { code: string }) {
       <div className={styles.titles}>
         <span className={styles.name}>{room.name}</span>
         <span className={styles.meta}>
-          <span className={styles.code}>{room.code}</span> · Turn {g.game.turnNumber}
+          <span className={styles.code}>{room.code}</span> ·{' '}
+          <span data-testid="turn-number" data-turn={g.game.turnNumber}>
+            Turn {g.game.turnNumber}
+          </span>
         </span>
       </div>
 

@@ -8,6 +8,7 @@ import {
   propertiesByGroup,
   useGame,
   useLegal,
+  useSeatTakeovers,
   type Player,
   type Seat,
 } from '../../../../core';
@@ -15,6 +16,7 @@ import { AnimatedMoney } from '../../ui/AnimatedMoney';
 import { Button } from '../../ui/Button';
 import { Badge } from '../../ui/controls';
 import { TokenAvatar } from '../../ui/TokenAvatar';
+import { TakeSeatButton } from '../actions/TakeSeatButton';
 import { useGameUi } from '../GameUi';
 import styles from './PlayerList.module.css';
 
@@ -78,9 +80,19 @@ function PlayerCard({
   const worth = netWorth(game, player.id);
   const groups = propertiesByGroup(game, player.id);
   const canTrade = !!legal?.canProposeTrade && !mine && !player.bankrupt && g.controlledSeat?.playerId !== player.id;
+  const takeover = useSeatTakeovers(code).forSeat(player.id);
+  const reclaim = takeover?.reason === 'reclaim' ? takeover : null;
 
   return (
-    <li className={styles.card} data-current={current || undefined} data-bankrupt={player.bankrupt || undefined} style={{ ['--c' as string]: player.color }}>
+    <li
+      className={styles.card}
+      data-testid={`player-card-${player.id}`}
+      data-cash={player.cash}
+      data-worth={worth}
+      data-current={current || undefined}
+      data-bankrupt={player.bankrupt || undefined}
+      style={{ ['--c' as string]: player.color }}
+    >
       <button type="button" className={styles.head} onClick={onToggle} aria-expanded={expanded}>
         <TokenAvatar token={player.token} color={player.color} size={38} ring={current && !player.bankrupt} dimmed={player.bankrupt} />
         <span className={styles.info}>
@@ -114,6 +126,12 @@ function PlayerCard({
           );
         })}
       </div>
+
+      {reclaim && (
+        <div className={styles.takeover}>
+          <TakeSeatButton code={code} takeover={reclaim} size="sm" variant="primary" icon="play" block />
+        </div>
+      )}
 
       <AnimatePresence initial={false}>
         {expanded && (
@@ -151,6 +169,7 @@ function PlayerCard({
                   Propose a trade to {player.name}
                 </Button>
               )}
+              {takeover && !reclaim && <TakeSeatButton code={code} takeover={takeover} size="sm" variant="soft" icon="play" />}
             </div>
           </motion.div>
         )}

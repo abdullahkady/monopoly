@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { actionTitle, actOnce, closeAll, knownBug, newDevice, openRoom, playUntil, resumeIfStillPaused, RULE, setupRoom, waitForGame } from '../helpers/app';
+import { actionTitle, actOnce, closeAll, newDevice, openRoom, playerCard, playUntil, resumeIfStillPaused, RULE, setupRoom, waitForGame } from '../helpers/app';
 
 test('spectator joins mid-game and takes over a vacated seat', async ({ browser }, testInfo) => {
   test.setTimeout(200_000);
@@ -48,9 +48,8 @@ test('spectator joins mid-game and takes over a vacated seat', async ({ browser 
   }
 });
 
-test('spectator can take over a bot seat mid-game', async ({ browser }, testInfo) => {
-  knownBug('APP BUG: no in-game UI to take a bot-controlled seat (SpectatorActions lists vacant seats only)');
-  test.setTimeout(120_000);
+test('spectator can take over a bot seat mid-game (after confirming) and then plays it', async ({ browser }, testInfo) => {
+  test.setTimeout(150_000);
   const a = await newDevice(browser, testInfo, 'Alice');
   const c = await newDevice(browser, testInfo, 'Dave');
   try {
@@ -59,10 +58,41 @@ test('spectator can take over a bot seat mid-game', async ({ browser }, testInfo
     await waitForGame(c.page);
     await expect(actionTitle(c.page)).toBeVisible();
     // Protocol: "Any member may take ('me') a seat that is vacant, bot-controlled, or whose human is disconnected."
-    const take = c.page.getByRole('button', { name: /^(Play as|Take over|Take seat)/ });
-    await expect(take.first(), 'spectator should be offered a bot seat to take over').toBeVisible({ timeout: 10_000 });
+    const take = c.page.getByTestId('seat-takeovers').getByRole('button', { name: /^Play as / });
+    await expect(take, 'spectator should be offered both bot seats').toHaveCount(2, { timeout: 10_000 });
+    // textContent: innerText applies CSS text-transform (retro buttons are uppercase).
+    const botName = ((await take.first().textContent()) ?? '').replace(/^Play as /, '').trim();
+    const botCardOnA = playerCard(a.page, botName);
+    await expect(botCardOnA.getByText('Bot', { exact: true })).toBeVisible();
+
+    // Taking a seat from the bot asks first; cancelling changes nothing.
     await take.first().click();
-    await expect(c.page.locator('button[aria-expanded]').getByText('You', { exact: true })).toBeVisible();
+    const confirm = c.page.getByRole('dialog', { name: `Play as ${botName}?` });
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm).toBeHidden();
+    await expect(botCardOnA.getByText('Bot', { exact: true })).toBeVisible();
+
+    await take.first().click();
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: `Play as ${botName}` }).click();
+    await expect(confirm).toBeHidden();
+    const botCardOnC = playerCard(c.page, botName);
+    await expect(botCardOnC.getByText('You', { exact: true })).toBeVisible();
+    await expect(botCardOnA.getByText('Bot', { exact: true })).toHaveCount(0);
+    // Dave now holds a seat: no more spectator take-over offers.
+    await expect(c.page.getByTestId('seat-takeovers')).toHaveCount(0);
+
+    // Dave plays the seat from device C when its turn comes.
+    let daveActed = false;
+    await playUntil(
+      [a],
+      async () => {
+        if (!daveActed && (await actOnce(c.page))) daveActed = true;
+        return daveActed;
+      },
+      { timeout: 90_000, message: `Dave acts for ${botName}` },
+    );
   } finally {
     await closeAll([a, c]);
   }

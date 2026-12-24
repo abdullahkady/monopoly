@@ -28,6 +28,7 @@ export function PropertyChip({ index, selected, mortgaged, onClick }: { index: n
     <Tag
       type={onClick ? 'button' : undefined}
       className={styles.chip}
+      data-testid={`trade-chip-${index}`}
       data-selected={selected || undefined}
       data-mortgaged={mortgaged || undefined}
       aria-pressed={onClick ? !!selected : undefined}

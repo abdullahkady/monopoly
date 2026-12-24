@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { GameEvent, PlayerId } from '@monopoly/engine';
 import type { RoomCode, RoomSnapshot } from '@monopoly/protocol';
+import { controlsSeat } from './seats';
 import type { ThemeId } from './theme';
 import { readJson, STORAGE_KEYS, writeJson } from './storage';
 
@@ -38,6 +39,7 @@ export interface RoomClock {
 
 const MAX_LIVE_EVENTS = 200;
 const MAX_RECENT_ROOMS = 12;
+const MAX_HELD_SEAT_ROOMS = 30;
 const NOTICE_TTL_MS = 5000;
 
 export interface CoreState {
@@ -61,6 +63,8 @@ export interface CoreState {
   viewAs: Record<RoomCode, PlayerId>;
   /** Hot-seat: last seat the user confirmed they handed the device to. */
   handoffAck: Record<RoomCode, PlayerId>;
+  /** Seats this device has controlled per room (persisted), so it can offer them back after a substitution. */
+  heldSeats: Record<RoomCode, PlayerId[]>;
 
   notices: Notice[];
   displayName: string;
@@ -103,6 +107,33 @@ function loadRecentRooms(): RecentRoom[] {
   return raw
     .filter((r): r is RecentRoom => !!r && typeof r === 'object' && typeof (r as RecentRoom).code === 'string')
     .slice(0, MAX_RECENT_ROOMS);
+}
+
+function loadHeldSeats(): Record<RoomCode, PlayerId[]> {
+  const raw = readJson<unknown>(STORAGE_KEYS.heldSeats, {});
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<RoomCode, PlayerId[]> = {};
+  for (const [code, ids] of Object.entries(raw)) {
+    if (Array.isArray(ids)) out[code] = ids.filter((id): id is PlayerId => typeof id === 'string');
+  }
+  return out;
+}
+
+/** Adds the seats `clientId` controls in `snapshot` to `held`; returns `held` itself when nothing is new. */
+export function rememberHeldSeats(
+  held: Record<RoomCode, PlayerId[]>,
+  snapshot: Pick<RoomSnapshot, 'code' | 'seats'>,
+  clientId: string | null,
+): Record<RoomCode, PlayerId[]> {
+  const prev = held[snapshot.code] ?? [];
+  const fresh = snapshot.seats
+    .filter((s) => controlsSeat(s, clientId) && !prev.includes(s.playerId))
+    .map((s) => s.playerId);
+  if (!fresh.length) return held;
+  // Re-insert so the most recently updated room is last; drop the oldest beyond the cap.
+  const { [snapshot.code]: _old, ...rest } = held;
+  const entries: [RoomCode, PlayerId[]][] = [...Object.entries(rest), [snapshot.code, [...prev, ...fresh]]];
+  return Object.fromEntries(entries.slice(-MAX_HELD_SEAT_ROOMS));
 }
 
 /**
@@ -151,6 +182,7 @@ export const useCoreStore = create<CoreState>()((set, get) => ({
   liveEvents: {},
   viewAs: {},
   handoffAck: {},
+  heldSeats: loadHeldSeats(),
   notices: [],
   displayName: readJson<string>(STORAGE_KEYS.displayName, '').slice(0, 24),
   recentRooms: loadRecentRooms(),
@@ -177,7 +209,10 @@ export const useCoreStore = create<CoreState>()((set, get) => ({
       opts?.absorb,
     );
     const { [code]: _closed, ...closedRooms } = s.closedRooms;
+    const heldSeats = rememberHeldSeats(s.heldSeats, snapshot, s.clientId);
+    if (heldSeats !== s.heldSeats) writeJson(STORAGE_KEYS.heldSeats, heldSeats);
     set({
+      heldSeats,
       rooms: { ...s.rooms, [code]: snapshot },
       closedRooms,
       clocks: { ...s.clocks, [code]: { skewMs: snapshot.serverNow - Date.now(), receivedAt: Date.now() } },

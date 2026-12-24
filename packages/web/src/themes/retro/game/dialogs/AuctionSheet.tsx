@@ -30,6 +30,7 @@ export function AuctionSheet({ code, open, onMinimize }: { code: string; open: b
       title="Auction"
       subtitle={`${space.name} · list price ${formatMoney(space.price)}`}
       size="sm"
+      testId="auction-sheet"
     >
       <div className={styles.auction}>
         <div className={styles.auctionCard} style={{ background: band, color: readableTextColor(band) }}>
@@ -37,7 +38,7 @@ export function AuctionSheet({ code, open, onMinimize }: { code: string; open: b
           <strong>{space.name}</strong>
         </div>
 
-        <div className={styles.bidBox}>
+        <div className={styles.bidBox} data-testid="highest-bid" data-amount={a.highestBid} data-bidder={a.highestBidder?.id}>
           <span className={styles.kicker}>{a.highestBidder ? 'Highest bid' : 'No bids yet'}</span>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span

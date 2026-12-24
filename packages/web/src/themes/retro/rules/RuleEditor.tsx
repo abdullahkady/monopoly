@@ -9,7 +9,7 @@ const PERCENT = { toInput: (v: number) => Math.round(v * 100), fromInput: (v: nu
 function RuleControl({ def, editor }: { def: RuleDefinition; editor: RulesEditor }) {
   const value = editor.rules[def.key];
   const set = (v: unknown) => editor.set(def.key, v as HouseRules[typeof def.key]);
-  const disabled = editor.readOnly;
+  const disabled = editor.readOnly || editor.isLocked(def.key);
 
   if (def.type === 'boolean') {
     return <Switch checked={!!value} onChange={set} label={def.label} description={def.description} disabled={disabled} />;
@@ -47,6 +47,7 @@ function RuleControl({ def, editor }: { def: RuleDefinition; editor: RulesEditor
             max={def.max}
             step={def.step}
             disabled={disabled}
+            resync={editor.revision}
             onCommit={set}
             onInput={(v) => editor.input(def.key, v as HouseRules[typeof def.key])}
             prefix={def.unit === '$' ? '$' : undefined}
@@ -69,7 +70,12 @@ export function RuleEditor({ editor }: { editor: RulesEditor }) {
           {g.rules.map((def) => (
             <div key={def.key} className={styles.item} data-changed={editor.isChanged(def.key) || undefined}>
               <RuleControl def={def} editor={editor} />
-              {editor.isChanged(def.key) && !editor.readOnly && (
+              {editor.isLocked(def.key) && !editor.readOnly && (
+                <p className={styles.locked}>
+                  <Icon name="lock" size={13} /> Locked once the game starts
+                </p>
+              )}
+              {editor.isChanged(def.key) && !editor.readOnly && !editor.isLocked(def.key) && (
                 <button type="button" className={styles.reset} onClick={() => editor.reset(def.key)}>
                   Reset to official ({formatOfficialRuleValue(def)})
                 </button>

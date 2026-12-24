@@ -30,6 +30,8 @@ export function TokenLayer({ code }: { code: string }) {
           <motion.div
             key={p.id}
             className={styles.token}
+            data-player-id={p.id}
+            data-position={p.position}
             data-current={p.id === current || undefined}
             data-moving={isMoving || undefined}
             style={{ width: `${TOKEN_SIZE}%`, height: `${TOKEN_SIZE}%`, ['--c' as string]: p.color }}

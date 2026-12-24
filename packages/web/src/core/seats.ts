@@ -1,5 +1,5 @@
 import type { PlayerId } from '@monopoly/engine';
-import type { ClientId, Seat } from '@monopoly/protocol';
+import type { ClientId, RoomSnapshot, Seat } from '@monopoly/protocol';
 
 export interface SeatContext {
   /** Seats this device controls (hot-seat: possibly several), in seat order. */
@@ -80,4 +80,68 @@ export function deriveSeatContext(input: SeatContextInput): SeatContext {
     isSpectator: mySeats.length === 0,
     vacantSeats: seats.filter((s) => s.controller.kind === 'vacant'),
   };
+}
+
+/**
+ * Why this device may take a seat mid-game (seat:assign { kind: 'me' }):
+ * - reclaim: it was my seat (I created and played it) and someone or the bot holds it now;
+ * - vacant: nobody controls it;
+ * - disconnected: its human is offline;
+ * - bot: the bot plays it.
+ */
+export type SeatTakeoverReason = 'reclaim' | 'vacant' | 'disconnected' | 'bot';
+
+export interface SeatTakeover {
+  seat: Seat;
+  reason: SeatTakeoverReason;
+  /** Default button text, e.g. "Take back your seat", "Play as Rich Uncle Bot". */
+  label: string;
+  /** Ask this before taking the seat (taking a seat away from the bot), else null. */
+  confirm: string | null;
+}
+
+export interface SeatTakeoverInput {
+  seats: Seat[];
+  clientId: ClientId | null;
+  status: RoomSnapshot['status'];
+  /** Bankrupt players' seats can't be played any more. */
+  bankrupt: PlayerId[];
+  /**
+   * Seats this device has controlled in this room (remembered locally). Bot seats record whoever
+   * added them as originalClientId, so only seats I actually played count as reclaimable.
+   */
+  heldBefore?: PlayerId[];
+}
+
+const TAKEOVER_ORDER: Record<SeatTakeoverReason, number> = { reclaim: 0, vacant: 1, disconnected: 2, bot: 3 };
+
+/**
+ * Seats of a running game this device can take over, mirroring the server's seat:assign rules
+ * (the host may take any seat, but connected humans are never offered). Reclaims first.
+ */
+export function seatTakeovers(input: SeatTakeoverInput): SeatTakeover[] {
+  const { seats, clientId, status } = input;
+  if (clientId == null || status !== 'playing') return [];
+  const bankrupt = new Set(input.bankrupt);
+  const held = input.heldBefore ? new Set(input.heldBefore) : null;
+  const out: SeatTakeover[] = [];
+  for (const seat of seats) {
+    if (bankrupt.has(seat.playerId) || controlsSeat(seat, clientId)) continue;
+    const c = seat.controller;
+    // Without local memory, a seat I created that the bot plays may just be a bot I added.
+    const wasMine = seat.originalClientId === clientId && (held ? held.has(seat.playerId) : c.kind !== 'bot');
+    let reason: SeatTakeoverReason | null;
+    if (wasMine) reason = 'reclaim';
+    else if (c.kind === 'vacant') reason = 'vacant';
+    else if (c.kind === 'bot') reason = 'bot';
+    else reason = seat.connected ? null : 'disconnected';
+    if (!reason) continue;
+    out.push({
+      seat,
+      reason,
+      label: reason === 'reclaim' ? 'Take back your seat' : `Play as ${seat.name}`,
+      confirm: reason === 'bot' ? `Play as ${seat.name}?` : null,
+    });
+  }
+  return out.sort((a, b) => TAKEOVER_ORDER[a.reason] - TAKEOVER_ORDER[b.reason]);
 }

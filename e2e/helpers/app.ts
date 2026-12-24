@@ -65,6 +65,12 @@ export async function newDevice(
   opts: { baseURL?: string; setName?: boolean } = {},
 ): Promise<Device> {
   const context = await browser.newContext(contextOptions(testInfo, opts.baseURL));
+  // E2E_THEME=retro runs the suite in another theme (stored preference, same as the theme picker).
+  if (process.env.E2E_THEME) {
+    await context.addInitScript((theme) => {
+      if (!localStorage.getItem('monopoly.theme')) localStorage.setItem('monopoly.theme', JSON.stringify(theme));
+    }, process.env.E2E_THEME);
+  }
   const page = await context.newPage();
   const device: Device = { name, context, page, alerts: [] };
   await watchAlerts(device);
@@ -117,7 +123,9 @@ export async function setRules(scope: Page | Locator, rules: Record<string, Rule
       await expect(input).toHaveValue(String(value));
     } else if (typeof value === 'boolean') {
       const sw = scope.getByRole('switch', { name: new RegExp(`^${escapeRe(label)}`) });
-      if ((await sw.isChecked()) !== value) await sw.click({ force: true });
+      // Space on the focused input: a forced click at the (visually hidden) input's coordinates can miss
+      // while the "House rules" section is still expanding.
+      if ((await sw.isChecked()) !== value) await sw.press('Space');
       await expect(sw).toBeChecked({ checked: value });
     } else {
       const group = scope.getByRole('radiogroup', { name: label, exact: true });
@@ -241,6 +249,7 @@ export async function setupRoom(opts: {
 // --- Reading game state from the UI ------------------------------------------------------------
 
 export interface PanelPlayer {
+  id: string;
   name: string;
   cash: number;
   worth: number;
@@ -248,30 +257,50 @@ export interface PanelPlayer {
   badges: string[];
 }
 
-function money(s: string) {
-  return Number(s.replace(/[$,]/g, ''));
+/** Player card of the "Players" panel (data-testid="player-card-<id>", data-cash, data-worth). */
+export function playerCard(page: Page, name: string) {
+  return page.locator('[data-testid^="player-card-"]').filter({ has: page.locator('button[aria-expanded]').filter({ hasText: name }) });
 }
 
-/** Player cards of the "Players" panel (name, cash, net worth, badges). */
+/** Player cards of the "Players" panel (id, name, cash and net worth from data attributes, badges). */
 export async function readPlayers(page: Page): Promise<PanelPlayer[]> {
-  const heads = page.locator('button[aria-expanded]').filter({ hasText: /Worth \$/ });
-  const all = await heads.evaluateAll((els) =>
+  const cards = page.locator('[data-testid^="player-card-"]');
+  const all = await cards.evaluateAll((els) =>
     els.map((el) => {
-      const emoji = new Set([...el.querySelectorAll('[role="img"]')].map((i) => (i.textContent ?? '').trim()));
-      return (el as HTMLElement).innerText
+      const head = el.querySelector('button[aria-expanded]') as HTMLElement | null;
+      const emoji = new Set(Array.from(head?.querySelectorAll('[role="img"]') ?? []).map((i) => (i.textContent ?? '').trim()));
+      const lines = (head?.innerText ?? '')
         .split('\n')
         .map((l) => l.trim())
         .filter((l) => l && !emoji.has(l));
+      const data = (el as HTMLElement).dataset;
+      return {
+        id: (el.getAttribute('data-testid') ?? '').replace(/^player-card-/, ''),
+        cash: Number(data.cash),
+        worth: Number(data.worth),
+        current: data.current !== undefined && data.bankrupt === undefined,
+        lines,
+      };
     }),
   );
-  return all.map((lines) => {
-    const cashLine = lines.find((l) => /^\$[\d,]+$/.test(l)) ?? '$NaN';
-    const worthLine = lines.find((l) => /^Worth \$/.test(l)) ?? 'Worth $NaN';
-    const badges = lines.slice(1).filter((l) => l !== cashLine && l !== worthLine && !/^[+−-]\$/.test(l));
-    // innerText applies CSS text-transform (retro badges are uppercase).
-    const turn = badges.some((b) => b.toLowerCase() === 'turn');
-    return { name: lines[0]!, cash: money(cashLine), worth: money(worthLine.replace(/^worth /i, '')), turn, badges };
+  return all.map(({ id, cash, worth, current, lines }) => {
+    // Money lines (cash, "Worth $…", animated "+$50" deltas) aren't badges.
+    const badges = lines.slice(1).filter((l) => !/^(worth )?[+−-]?\$[\d,]+$/i.test(l));
+    return { id, name: lines[0]!, cash, worth, turn: current, badges };
   });
+}
+
+/** Property chip in a trade dialog (data-testid="trade-chip-<space>"), by property name. */
+export function tradeChip(scope: Locator, property: string) {
+  return scope.locator('[data-testid^="trade-chip-"]').filter({ hasText: new RegExp(`^${escapeRe(property)}`) });
+}
+
+/** Board tokens as "<playerId>@<space>" (sorted), from data-player-id / data-position. */
+export async function readTokens(page: Page): Promise<string[]> {
+  const tokens = await page
+    .locator('[data-player-id][data-position]')
+    .evaluateAll((els) => els.map((e) => `${e.getAttribute('data-player-id')}@${e.getAttribute('data-position')}`));
+  return tokens.sort();
 }
 
 /** Board spaces that have an owner, as "Space, owned by X[, mortgaged...]" labels (sorted). */
@@ -284,8 +313,7 @@ export async function readOwnership(page: Page): Promise<string[]> {
 }
 
 export async function readTurnNumber(page: Page): Promise<number> {
-  const t = await page.locator('header').getByText(/Turn \d+$/).first().innerText();
-  return Number(t.match(/Turn (\d+)/)![1]);
+  return Number(await page.getByTestId('turn-number').first().getAttribute('data-turn'));
 }
 
 export async function currentPlayerName(page: Page): Promise<string | null> {
@@ -293,17 +321,18 @@ export async function currentPlayerName(page: Page): Promise<string | null> {
   return players.find((p) => p.turn)?.name ?? null;
 }
 
-/** Comparable summary of what a device shows: turn, players (cash/worth/turn), ownership. */
+/** Comparable summary of what a device shows: turn, players (cash/worth/turn), token positions, ownership. */
 export async function readState(page: Page) {
-  const [turn, players, owned] = await Promise.all([readTurnNumber(page), readPlayers(page), readOwnership(page)]);
+  const [turn, players, tokens, owned] = await Promise.all([readTurnNumber(page), readPlayers(page), readTokens(page), readOwnership(page)]);
   return {
     turn,
-    players: players.map((p) => `${p.name}:${p.cash}:${p.worth}:${p.turn ? 'T' : '-'}`).sort(),
+    players: players.map((p) => `${p.id}:${p.name}:${p.cash}:${p.worth}:${p.turn ? 'T' : '-'}`).sort(),
+    tokens,
     owned,
   };
 }
 
-/** Wait until every device shows the same turn / cash / ownership. Returns that state. */
+/** Wait until every device shows the same turn / cash / worth / token positions / ownership. Returns that state. */
 export async function expectSameState(devices: Device[], timeout = 10_000) {
   let last: unknown[] = [];
   await expect
@@ -323,7 +352,7 @@ export async function expectSameState(devices: Device[], timeout = 10_000) {
 
 /** Action-bar title, e.g. "Your turn", "Bob's turn", "Waiting for Alice…", "Game paused". */
 export function actionTitle(page: Page) {
-  return page.locator('aside').locator('span').filter({ hasText: /^(Your turn|Your bid|.+'s turn|.+ to bid|Waiting for .+…|.+ is thinking…|Game paused|Watching|.+ wins!|Game over)$/ }).first();
+  return page.getByTestId('action-title').first();
 }
 
 // --- Driving turns -----------------------------------------------------------------------------

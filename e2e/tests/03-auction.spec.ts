@@ -8,8 +8,8 @@ test('declined property is auctioned; two devices bid; winner pays and owns it e
   try {
     await setupRoom({ host: a, guests: [b], rules: { [RULE.botSpeed]: 0 } });
 
-    const auctionA = a.page.getByRole('dialog', { name: 'Auction' });
-    const auctionB = b.page.getByRole('dialog', { name: 'Auction' });
+    const auctionA = a.page.getByTestId('auction-sheet');
+    const auctionB = b.page.getByTestId('auction-sheet');
     const wait = { onOffer: 'decline' as const, onBid: () => true };
     await playUntil([{ device: a, strategy: wait }, { device: b, strategy: wait }], async () => (await auctionA.isVisible()) && (await auctionB.isVisible()), {
       timeout: 90_000,
@@ -41,10 +41,12 @@ test('declined property is auctioned; two devices bid; winner pays and owns it e
           await quick.click();
           bids[me.name] = amount;
           order.push(me.name);
-          const otherDialog = other.page.getByRole('dialog', { name: 'Auction' });
-          await expect(otherDialog.getByText('Highest bid')).toBeVisible();
-          await expect(otherDialog.getByText(`$${amount}`, { exact: true })).toBeVisible();
-          await expect(otherDialog.getByText(me.name, { exact: true }).first()).toBeVisible();
+          const otherDialog = other.page.getByTestId('auction-sheet');
+          const highest = otherDialog.getByTestId('highest-bid');
+          await expect(highest).toHaveAttribute('data-amount', String(amount));
+          await expect(highest.getByText('Highest bid')).toBeVisible();
+          await expect(highest.getByText(`$${amount}`, { exact: true })).toBeVisible();
+          await expect(highest).toContainText(me.name);
         } else {
           // On phones the sheet can re-render mid-click; the while-loop re-checks the auction state anyway.
           await myDialog.getByRole('button', { name: 'Drop out' }).click({ timeout: 3_000 }).catch(() => {});

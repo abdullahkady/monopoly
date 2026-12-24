@@ -7,6 +7,7 @@ import {
   useActions,
   useGame,
   useRoom,
+  useSeatTakeovers,
   useSession,
   type RoomSnapshot,
   type Seat,
@@ -14,27 +15,41 @@ import {
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { TokenAvatar } from '../../ui/TokenAvatar';
+import { TakeSeatButton } from '../actions/TakeSeatButton';
 import { useGameUi } from '../GameUi';
 import styles from './overlays.module.css';
 
 function SeatFix({ code, seat, room }: { code: string; seat: Seat; room: RoomSnapshot }) {
   const { clientId } = useSession();
   const actions = useActions(code);
+  const takeover = useSeatTakeovers(code).forSeat(seat.playerId);
   const perms = seatPermissions(seat, room, clientId);
   const others = room.members.filter((m) => m.connected && m.clientId !== clientId);
-  const status = seat.controller.kind === 'vacant' ? 'Open seat' : 'Disconnected';
+  const c = seat.controller;
+  const status =
+    c.kind === 'vacant'
+      ? 'Open seat'
+      : c.kind === 'bot'
+        ? 'Played by the bot'
+        : !seat.connected
+          ? 'Disconnected'
+          : `Played by ${room.members.find((m) => m.clientId === c.clientId)?.displayName ?? 'someone else'}`;
   return (
-    <li className={styles.seatFix}>
+    <li className={styles.seatFix} data-testid={`seat-fix-${seat.playerId}`}>
       <TokenAvatar token={seat.token} color={seat.color} size={34} dimmed />
       <span className={styles.seatFixName}>
         <strong>{seat.name}</strong>
         <span>{status}</span>
       </span>
       <span className={styles.seatFixActions}>
-        {perms.canTake && (
-          <Button size="sm" variant="primary" onClick={() => actions.assignSeat(seat.playerId, { kind: 'me' })}>
-            Play as
-          </Button>
+        {takeover?.reason === 'reclaim' ? (
+          <TakeSeatButton code={code} takeover={takeover} size="sm" variant="primary" />
+        ) : (
+          perms.canTake && (
+            <Button size="sm" variant="primary" onClick={() => actions.assignSeat(seat.playerId, { kind: 'me' })}>
+              Play as
+            </Button>
+          )
         )}
         {perms.canHandToBot && (
           <Button size="sm" icon="bot" onClick={() => actions.assignSeat(seat.playerId, { kind: 'bot' })}>
@@ -66,6 +81,7 @@ export function PauseOverlay({ code }: { code: string }) {
   const g = useGame(code);
   const ui = useGameUi();
   const actions = useActions(code);
+  const { reclaims } = useSeatTakeovers(code);
   const room = view.room;
   const pause = room?.paused ?? null;
   const show = !!room && !!pause && !g.finished;
@@ -74,8 +90,11 @@ export function PauseOverlay({ code }: { code: string }) {
   if (show && room && pause) {
     const byName = pause.by ? room.members.find((m) => m.clientId === pause.by)?.displayName : null;
     const lost = pause.disconnectedPlayers.map((id) => g.seat(id)?.name ?? id);
+    const reclaimIds = new Set(reclaims.map((t) => t.seat.playerId));
     const needsHelp = room.seats.filter(
-      (s) => !g.player(s.playerId)?.bankrupt && (s.controller.kind === 'vacant' || (s.controller.kind === 'human' && !s.connected)),
+      (s) =>
+        reclaimIds.has(s.playerId) ||
+        (!g.player(s.playerId)?.bankrupt && (s.controller.kind === 'vacant' || (s.controller.kind === 'human' && !s.connected))),
     );
     const canResume = view.isHost || g.mySeats.length > 0;
     body = (
@@ -93,7 +112,11 @@ export function PauseOverlay({ code }: { code: string }) {
         </p>
         {needsHelp.length > 0 && (
           <>
-            <p className={styles.pauseHint}>Wait for them to come back, or let someone else take over:</p>
+            <p className={styles.pauseHint}>
+              {needsHelp.every((s) => reclaimIds.has(s.playerId))
+                ? 'You played here before — take your seat back:'
+                : 'Wait for them to come back, or let someone else take over:'}
+            </p>
             <ul className={styles.seatFixes}>
               {needsHelp.map((s) => (
                 <SeatFix key={s.playerId} code={code} seat={s} room={room} />

@@ -3,8 +3,8 @@ import {
   actOnce,
   closeAll,
   currentPlayerName,
-  knownBug,
   newDevice,
+  playerCard,
   playUntil,
   readPlayers,
   reopenPage,
@@ -15,7 +15,6 @@ import {
 } from '../helpers/app';
 
 test('disconnect pauses; host hands seat to bot; bot plays; same device reclaims the seat', async ({ browser }, testInfo) => {
-  knownBug('APP BUG: a returning player has no UI to reclaim their seat once it was handed to the bot');
   test.setTimeout(200_000);
   const a = await newDevice(browser, testInfo, 'Alice');
   const b = await newDevice(browser, testInfo, 'Carol');
@@ -27,13 +26,13 @@ test('disconnect pauses; host hands seat to bot; bot plays; same device reclaims
     const overlay = a.page.getByRole('dialog', { name: 'Game paused' });
     await expect(overlay).toBeVisible();
     await expect(overlay.getByText(/Carol lost connection/)).toBeVisible();
-    const fix = overlay.locator('li').filter({ hasText: 'Carol' });
+    const fix = overlay.locator('[data-testid^="seat-fix-"]').filter({ hasText: 'Carol' });
     await expect(fix.getByText('Disconnected')).toBeVisible();
-    await expect(a.page.locator('button[aria-expanded]').filter({ hasText: 'Carol' }).getByText('Offline')).toBeVisible();
+    await expect(playerCard(a.page, 'Carol').getByText('Offline')).toBeVisible();
 
     // Host hands Carol's seat to the bot; the game resumes (automatically or via Resume).
     await fix.getByRole('button', { name: 'Bot' }).click();
-    await expect(a.page.locator('button[aria-expanded]').filter({ hasText: 'Carol' }).getByText('Bot', { exact: true })).toBeVisible();
+    await expect(playerCard(a.page, 'Carol').getByText('Bot', { exact: true })).toBeVisible();
     await resumeIfStillPaused(a.page);
 
     // The bot plays Carol's turn: Carol becomes the current player and then the turn moves on.
@@ -52,17 +51,22 @@ test('disconnect pauses; host hands seat to bot; bot plays; same device reclaims
       { timeout: 90_000, message: "the bot to play Carol's turn" },
     );
 
-    // Carol comes back on the same device (same identity) and reclaims her seat.
+    // Carol comes back on the same device (same identity): she's offered her seat back, both in the
+    // action bar and on her player card, without any confirmation.
     const page = await reopenPage(b);
     await page.goto(`/room/${code}`);
     await waitForGame(page);
-    const carolCard = page.locator('button[aria-expanded]').filter({ hasText: 'Carol' });
+    const carolCard = playerCard(page, 'Carol');
     await expect(carolCard.getByText('Bot', { exact: true })).toBeVisible();
-    const reclaim = page.getByRole('button', { name: /^(Play as Carol|Play as|Take back|Reclaim|Take over)/ });
+    await expect(carolCard.getByRole('button', { name: /^Take back your seat/ })).toBeVisible();
+    const reclaim = page.getByRole('button', { name: /^Take back your seat/ });
     await expect(reclaim.first(), 'a returning player should be offered their old seat back').toBeVisible({ timeout: 10_000 });
-    await reclaim.first().click();
+    expect(await reclaim.count(), 'action bar + player card').toBeGreaterThanOrEqual(2);
+    await page.getByTestId('seat-takeovers').getByRole('button', { name: /^Take back your seat/ }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(carolCard.getByText('You', { exact: true })).toBeVisible();
-    await expect(a.page.locator('button[aria-expanded]').filter({ hasText: 'Carol' }).getByText('Bot', { exact: true })).toHaveCount(0);
+    await expect(reclaim).toHaveCount(0);
+    await expect(playerCard(a.page, 'Carol').getByText('Bot', { exact: true })).toHaveCount(0);
 
     // And she can play her next turn from device B.
     let carolActed = false;

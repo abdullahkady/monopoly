@@ -62,7 +62,18 @@ export {
   type CardRevealView,
 } from './hooks/useLiveEvents';
 export { useAnimatedPositions, type AnimatedPositions, type AnimatedPositionsOptions } from './hooks/useAnimatedPositions';
-export { deriveSeatContext, controlsSeat, type SeatContext, type SeatContextInput } from './seats';
+export {
+  deriveSeatContext,
+  controlsSeat,
+  seatTakeovers,
+  type SeatContext,
+  type SeatContextInput,
+  type SeatTakeover,
+  type SeatTakeoverInput,
+  type SeatTakeoverReason,
+} from './seats';
+export { useSeatTakeovers, type SeatTakeoversView } from './hooks/useSeatTakeovers';
+export { useTapGuard, isStrayTap, DOUBLE_TAP_MS } from './hooks/useTapGuard';
 export {
   createTradeDraft,
   tradeDraftReducer,

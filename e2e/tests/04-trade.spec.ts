@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { closeAll, expectSameState, newDevice, playUntil, readOwnership, readPlayers, RULE, setupRoom } from '../helpers/app';
+import { closeAll, expectSameState, newDevice, playUntil, readOwnership, readPlayers, RULE, setupRoom, tradeChip } from '../helpers/app';
 
 async function cash(page: Page) {
   return Object.fromEntries((await readPlayers(page)).map((p) => [p.name, p.cash]));
@@ -55,8 +55,8 @@ test('trade: Carol buys a property from Alice, then a counter-offer is accepted 
     // 1) Carol offers $100 for p1; Alice accepts.
     let before = await cash(a.page);
     let dialog = await openTradeWith(b.page, 'Alice');
-    await dialog.getByRole('button', { name: p1!, exact: true }).click();
-    await expect(dialog.getByRole('button', { name: p1!, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await tradeChip(dialog, p1!).click();
+    await expect(tradeChip(dialog, p1!)).toHaveAttribute('aria-pressed', 'true');
     await setCash(dialog, 'give', 100);
     await dialog.getByRole('button', { name: 'Review' }).click();
     await dialog.getByRole('button', { name: 'Send offer' }).click();
@@ -77,7 +77,7 @@ test('trade: Carol buys a property from Alice, then a counter-offer is accepted 
     // 2) Carol offers $50 for p2; Alice counters with $120; Carol accepts the counter-offer.
     before = after;
     dialog = await openTradeWith(b.page, 'Alice');
-    await dialog.getByRole('button', { name: p2!, exact: true }).click();
+    await tradeChip(dialog, p2!).click();
     await setCash(dialog, 'give', 50);
     await dialog.getByRole('button', { name: 'Review' }).click();
     await dialog.getByRole('button', { name: 'Send offer' }).click();
@@ -87,7 +87,7 @@ test('trade: Carol buys a property from Alice, then a counter-offer is accepted 
     await trades.getByRole('button', { name: 'Counter' }).click();
     const counter = a.page.getByRole('dialog', { name: 'Counter-offer' });
     await expect(counter).toBeVisible();
-    await expect(counter.getByRole('button', { name: p2!, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(tradeChip(counter, p2!)).toHaveAttribute('aria-pressed', 'true');
     await setCash(counter, 'receive', 120);
     await counter.getByRole('button', { name: 'Review' }).click();
     await counter.getByRole('button', { name: 'Send counter-offer' }).click();

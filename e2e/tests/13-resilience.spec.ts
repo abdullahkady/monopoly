@@ -17,6 +17,8 @@ import {
 
 /** A quick human double-tap: two clicks ~120 ms apart at the same spot. */
 async function doubleTap(page: Page, target: Locator) {
+  // Wait until nothing covers the target (e.g. a card reveal still animating out): raw mouse clicks skip that check.
+  await target.click({ trial: true });
   const box = (await target.boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
@@ -57,11 +59,11 @@ test('double-tapping Roll and End turn does not double-act or raise errors', asy
       await expect.poll(() => readTurnNumber(a.page)).toBe(turn + 1);
       await a.page.waitForTimeout(500);
       expect(await readTurnNumber(a.page), 'End turn applied once').toBeLessThanOrEqual(turn + 1);
-      // The second tap may land on whatever slid under the finger (see the next test); close it.
+      // The second tap must not land on whatever slid under the finger (Manage / Trade).
       if (await a.page.getByRole('dialog').count()) {
         const title = await a.page.getByRole('dialog').first().locator('h2').first().innerText().catch(() => 'a dialog');
-        testInfo.annotations.push({ type: 'ux', description: `APP BUG (P2, intermittent): second tap on End turn opened "${title}"` });
         await testInfo.attach(`stray-tap-round-${round}`, { body: await a.page.screenshot(), contentType: 'image/png' });
+        expect.soft(title, 'second tap on End turn should not open a dialog').toBe('');
         await a.page.keyboard.press('Escape');
         await expect(a.page.getByRole('dialog')).toHaveCount(0);
       }

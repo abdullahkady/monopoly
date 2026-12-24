@@ -35,4 +35,5 @@ export const STORAGE_KEYS = {
   recentRooms: 'recentRooms',
   theme: 'theme',
   colorScheme: 'colorScheme',
+  heldSeats: 'heldSeats',
 } as const;
