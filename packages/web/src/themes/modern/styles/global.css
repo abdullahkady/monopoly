@@ -1,0 +1,129 @@
+/*
+ * Modern theme tokens. Scoped to documents that currently render a modern root
+ * ([data-modern-root]) so another theme's CSS chunk can coexist after a runtime switch.
+ */
+:root:has([data-modern-root]) {
+  --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-board: 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --bg: #eef2ee;
+  --bg-grad: radial-gradient(1200px 600px at 10% -10%, #e2f1e6 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #f3ece0 0%, transparent 55%);
+  --surface: #ffffff;
+  --surface-2: #f5f7f4;
+  --surface-3: #e9eee9;
+  --overlay: rgba(12, 20, 16, 0.45);
+  --border: rgba(20, 40, 30, 0.1);
+  --border-strong: rgba(20, 40, 30, 0.2);
+  --text: #15211b;
+  --text-2: #4a5950;
+  --text-3: #7a8a81;
+
+  --accent: #0f7b55;
+  --accent-hover: #0b6947;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(15, 123, 85, 0.12);
+  --danger: #d42f3b;
+  --danger-hover: #b8222e;
+  --danger-soft: rgba(212, 47, 59, 0.1);
+  --warn: #b86e00;
+  --warn-soft: rgba(230, 150, 20, 0.14);
+  --info-soft: rgba(30, 110, 220, 0.1);
+  --gold: #d8a31a;
+
+  --board-bg: #cde6d0;
+  --board-line: #27392f;
+  --tile-bg: #e6f3e8;
+  --tile-text: #16241c;
+  --board-center: #d3eAD6;
+  --board-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 50px rgba(20, 50, 35, 0.22);
+
+  --shadow-1: 0 1px 2px rgba(16, 28, 22, 0.06), 0 1px 3px rgba(16, 28, 22, 0.08);
+  --shadow-2: 0 6px 20px rgba(16, 28, 22, 0.12);
+  --shadow-3: 0 24px 64px rgba(16, 28, 22, 0.28);
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+  --radius-xl: 26px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: light;
+}
+
+:root[data-scheme='dark']:has([data-modern-root]) {
+  --bg: #0c1210;
+  --bg-grad: radial-gradient(1200px 600px at 10% -10%, #12241b 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #1c1a14 0%, transparent 55%);
+  --surface: #141c18;
+  --surface-2: #1a241f;
+  --surface-3: #222e28;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #e6eee9;
+  --text-2: #a9b8af;
+  --text-3: #74857b;
+
+  --accent: #34c48c;
+  --accent-hover: #4fd49f;
+  --accent-contrast: #052016;
+  --accent-soft: rgba(52, 196, 140, 0.14);
+  --danger: #ff5a64;
+  --danger-hover: #ff7b83;
+  --danger-soft: rgba(255, 90, 100, 0.14);
+  --warn: #ffb238;
+  --warn-soft: rgba(255, 178, 56, 0.14);
+  --info-soft: rgba(90, 160, 255, 0.14);
+
+  --board-bg: #1b2c23;
+  --board-line: #3b5446;
+  --tile-bg: #15221b;
+  --tile-text: #dbe7df;
+  --board-center: #192a21;
+  --board-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 18px 50px rgba(0, 0, 0, 0.5);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 24px 64px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+:root:has([data-modern-root]) body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  background: var(--bg-grad), var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root:has([data-modern-root]) :focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:root:has([data-modern-root]) ::selection {
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has([data-modern-root]) *,
+  :root:has([data-modern-root]) *::before,
+  :root:has([data-modern-root]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,171 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  position: relative;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--c);
+  opacity: 0.9;
+}
+
+.card[data-current] {
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent),
+    var(--shadow-1);
+}
+
+.card[data-bankrupt] {
+  opacity: 0.55;
+}
+
+.head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 6px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.name {
+  font-weight: 750;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.money {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.cash {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.worth {
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.strip {
+  display: flex;
+  gap: 4px;
+  padding: 2px 12px 10px 14px;
+}
+
+.group {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+}
+
+.pip {
+  flex: 1;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+
+.pip[data-mortgaged] {
+  opacity: 0.4;
+}
+
+.details {
+  overflow: hidden;
+}
+
+.detailsInner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 12px 12px 14px;
+}
+
+.detailGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.prop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px 5px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--g);
+  background: var(--surface-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prop[data-mortgaged] {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.houses {
+  font-size: 11px;
+}
+
+.mTag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.none {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13.5px;
+}

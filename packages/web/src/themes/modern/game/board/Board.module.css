@@ -1,0 +1,28 @@
+/* The frame is a square size container; every length inside derives from its width. */
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  container: board / size;
+  border-radius: 1.2%;
+  box-shadow: var(--board-shadow);
+  background: var(--board-line);
+  overflow: hidden;
+  user-select: none;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: max(1px, 0.16cqw);
+  padding: max(1px, 0.22cqw);
+  background: var(--board-line);
+  font-size: 1.28cqw;
+}
+
+@container board (max-width: 620px) {
+  .grid {
+    font-size: 1.95cqw;
+  }
+}

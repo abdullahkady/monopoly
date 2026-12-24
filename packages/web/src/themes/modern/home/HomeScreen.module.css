@@ -1,0 +1,72 @@
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 16px);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+
+.hero {
+  padding: 28px 4px 22px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(30px, 7vw, 52px);
+  line-height: 1.04;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  background: linear-gradient(120deg, var(--text) 30%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  margin: 12px 0 0;
+  max-width: 560px;
+  color: var(--text-2);
+  font-size: 16.5px;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.nameCard {
+  padding: 16px;
+}
+
+.footer {
+  margin-top: 28px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+@media (min-width: 860px) {
+  .grid {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+    gap: 20px;
+  }
+  .col {
+    gap: 20px;
+  }
+  .hero {
+    padding: 40px 4px 32px;
+  }
+}

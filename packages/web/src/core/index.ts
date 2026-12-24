@@ -1,0 +1,194 @@
+/**
+ * Public API of the theme-agnostic core. Themes import ONLY from here (never from
+ * another theme, never from socket.io directly). See docs in each module.
+ */
+
+// Contract
+export type { ThemeDefinition, ThemeId } from './theme';
+export { THEME_CHOICES, type ThemeChoice } from './themes';
+
+// Routing context
+export { RoomCodeProvider, useRoomCode } from './roomContext';
+export { useAppNavigation, roomUrl, type AppNavigation } from './hooks/useNavigation';
+
+// Session, connection, preferences
+export { useSession, useConnection, type SessionInfo, type ConnectionInfo } from './hooks/useSession';
+export {
+  useThemePreference,
+  useColorScheme,
+  useReducedMotion,
+  useRecentRooms,
+  useNotices,
+  type ThemePreference,
+  type ColorSchemeView,
+  type RecentRoomsView,
+  type NoticesView,
+} from './hooks/usePreferences';
+export type { ConnectionStatus, ColorSchemePreference, Notice, RecentRoom } from './store';
+
+// Rooms
+export { createRoom, joinRoom, leaveRoom, listRooms, type CreateRoomParams } from './roomApi';
+export { useRoom, type RoomView, type RoomStatus } from './hooks/useRoom';
+export { useRoomList, type RoomListView } from './hooks/useRoomList';
+export { useActions, type RoomActions, type ActionResult } from './hooks/useActions';
+export { useRulesDraft, useRoomRules, type RulesEditor } from './hooks/useRulesEditor';
+export {
+  MAX_SEATS,
+  MIN_SEATS,
+  PLAYER_COLORS,
+  TOKENS,
+  freeTokens,
+  freeColors,
+  suggestSeat,
+  seatPermissions,
+  canStartGame,
+  type SeatPermissions,
+} from './lobby';
+
+// Game
+export { useGame, type GameView } from './hooks/useGame';
+export { useLegal } from './hooks/useLegal';
+export { useAuction, type AuctionView } from './hooks/useAuction';
+export { useTradeBuilder, type TradeBuilder } from './hooks/useTradeBuilder';
+export { useCountdown, useRoomTimers, type Countdown, type RoomTimers } from './hooks/useCountdown';
+export {
+  useLiveEvents,
+  useEventFeed,
+  useDice,
+  useCardReveal,
+  type EventFeedOptions,
+  type DiceView,
+  type CardView,
+  type CardRevealView,
+} from './hooks/useLiveEvents';
+export { useAnimatedPositions, type AnimatedPositions, type AnimatedPositionsOptions } from './hooks/useAnimatedPositions';
+export { deriveSeatContext, controlsSeat, type SeatContext, type SeatContextInput } from './seats';
+export {
+  createTradeDraft,
+  tradeDraftReducer,
+  validateTradeDraft,
+  tradeDraftToAction,
+  tradeFromPerspective,
+  isSideEmpty,
+  emptySide,
+  type TradeDraft,
+  type TradeDraftAction,
+  type TradeLimits,
+  type TradeSide,
+  type TradeStep,
+} from './trade';
+export {
+  standings,
+  raisableCash,
+  debtGuidance,
+  propertyOnOffer,
+  currentRent,
+  utilityMultiplier,
+  playerById,
+  activePlayers,
+  calculateRent,
+  netWorth,
+  ownsFullGroup,
+  type Standing,
+  type DebtGuidance,
+} from './selectors';
+
+// Board data & geometry
+export {
+  BOARD,
+  COLOR_GROUPS,
+  isOwnable,
+  RAILROAD_RENTS,
+  UTILITY_MULTIPLIERS,
+  SPACE_SHORT_NAMES,
+  PROPERTY_GROUP_ORDER,
+  getSpaceSafe,
+  spaceName,
+  spaceShortName,
+  spaceBandColor,
+  spaceAccentColor,
+  ownableSpace,
+  propertyState,
+  propertiesByGroup,
+  ownedSpaces,
+  groupSpaces,
+  groupKeyOf,
+  groupLabel,
+  groupColor,
+  unmortgageCost,
+  mortgageInterest,
+  buildingSellValue,
+  type PropertyGroupKey,
+  type PropertyGroupView,
+} from './board';
+export {
+  spacePlacement,
+  SPACE_PLACEMENTS,
+  spaceRect,
+  spaceUnit,
+  tokenPoint,
+  walkPath,
+  boardGridTemplate,
+  BOARD_SIZE,
+  GRID_CELLS,
+  DEFAULT_CORNER_RATIO,
+  type BoardSide,
+  type SpacePlacement,
+  type Rect,
+  type Point,
+} from './boardLayout';
+export { GROUP_COLORS, GROUP_LABELS, GROUP_ORDER, BOARD_COLORS, readableTextColor } from './colors';
+
+// Text
+export { formatEvent, type EventLine, type EventTone, type EventIcon } from './formatEvent';
+export {
+  formatMoney,
+  formatMoneyDelta,
+  formatDuration,
+  formatRelativeTime,
+  ordinal,
+  plural,
+  joinNames,
+  tokenInfo,
+  tokenEmoji,
+  normalizeRoomCode,
+  initials,
+} from './format';
+export {
+  DEFAULT_RULES,
+  RULE_DEFINITIONS,
+  groupRules,
+  formatRuleValue,
+  ruleDiffs,
+  isOfficialRules,
+  rulesOverrides,
+  coerceRuleNumber,
+  type RuleGroup,
+  type RuleDiff,
+  type HouseRules,
+  type RuleCategory,
+  type RuleDefinition,
+} from './rules';
+
+// Engine & protocol types themes commonly need
+export type {
+  AuctionState,
+  ColorGroup,
+  DeckId,
+  GameEvent,
+  GameStateView,
+  LegalActions,
+  OwnableSpace,
+  Player,
+  PlayerId,
+  PropertyState,
+  PublicGameState,
+  Space,
+  SpaceIndex,
+  StreetSpace,
+  TokenId,
+  TradeOffer,
+  TradeOfferSide,
+  TurnPhase,
+} from '@monopoly/engine';
+export type { RoomCode, RoomMember, RoomSnapshot, RoomSummary, Seat, SeatAssignTarget, PauseInfo } from '@monopoly/protocol';

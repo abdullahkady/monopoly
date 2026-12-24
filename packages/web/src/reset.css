@@ -1,0 +1,39 @@
+/* Minimal, theme-neutral reset. Themes style everything else under [data-theme='<id>']. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+.boot-splash {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  font-family: system-ui, sans-serif;
+  opacity: 0.6;
+}

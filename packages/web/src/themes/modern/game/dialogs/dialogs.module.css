@@ -1,0 +1,333 @@
+.kicker {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.muted {
+  color: var(--text-3);
+}
+
+.lead {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+/* Property actions */
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.actionsCompact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Space sheet */
+
+.status {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.statusValue {
+  margin-left: auto;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.spaceInfo p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pot {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.herePlayer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+/* Manage sheet */
+
+.manageHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bigMoney {
+  font-size: 28px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.bankStock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.bankStock strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.debtNote {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group {
+  border-radius: var(--radius-m);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 750;
+  background: color-mix(in srgb, var(--g) 16%, var(--surface));
+}
+
+.groupSwatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--g);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+
+.groupCount {
+  margin-left: auto;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.propRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.propRow[data-mortgaged] {
+  background: repeating-linear-gradient(135deg, transparent 0 8px, var(--danger-soft) 8px 10px);
+}
+
+.propName {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.propName:hover {
+  text-decoration: underline;
+}
+
+.propMeta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* Auction */
+
+.auction {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auctionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-m);
+  font-size: 18px;
+}
+
+.auctionCard .kicker {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.bidBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.bid {
+  font-size: 44px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.bidder {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+}
+
+.bidders {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bidderChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 52px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--text-2);
+  transition: opacity 0.2s;
+}
+
+.bidderChip[data-out] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.bidderChip[data-current] {
+  color: var(--text);
+}
+
+.bidControls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.turnLine {
+  margin: 0;
+  font-weight: 750;
+  text-align: center;
+}
+
+.quickBids {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 8px;
+}
+
+.customBid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.waitLine {
+  margin: 0;
+  text-align: center;
+  color: var(--text-2);
+}
+
+/* Mortgage decision */
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Menu */
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.menuSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menuTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}

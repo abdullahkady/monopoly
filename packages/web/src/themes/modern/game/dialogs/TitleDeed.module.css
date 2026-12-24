@@ -1,0 +1,130 @@
+.deed {
+  position: relative;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 12px;
+  background: #fffdf7;
+  color: #1a1a1a;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 10px 10px;
+  border: 2px solid #1a1a1a;
+  text-align: center;
+}
+
+.kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.iconHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0 10px;
+  border-bottom: 2px solid #1a1a1a;
+}
+
+.bigIcon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.table {
+  width: 100%;
+  margin: 10px 0 4px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  text-align: left;
+  font-weight: 550;
+  padding: 4px 8px;
+}
+
+.table td {
+  text-align: right;
+  font-weight: 750;
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table tr[data-active] {
+  background: #fff1b8;
+  box-shadow: inset 3px 0 0 #d8a31a;
+}
+
+.double {
+  color: #b86e00;
+}
+
+.note {
+  margin: 4px 8px 6px;
+  font-size: 11px;
+  color: #555;
+  font-style: italic;
+  text-align: center;
+}
+
+.costs {
+  margin: 6px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+  font-size: 13px;
+}
+
+.costs > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 8px;
+}
+
+.costs dt {
+  color: #444;
+}
+
+.costs dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.deed[data-mortgaged] > :not(.stamp) {
+  opacity: 0.5;
+}
+
+.stamp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  padding: 6px 14px;
+  border: 3px solid #d42f3b;
+  border-radius: 8px;
+  color: #d42f3b;
+  font-size: 24px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: rgba(255, 253, 247, 0.8);
+}

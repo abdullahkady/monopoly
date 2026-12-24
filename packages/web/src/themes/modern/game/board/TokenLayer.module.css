@@ -1,0 +1,66 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  font-size: 1.28cqw;
+}
+
+.token {
+  position: absolute;
+  /* motion owns `transform` (scale); centring uses the independent `translate` property. */
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 50%, white) 0%, var(--c) 72%);
+  border: 0.14em solid #fff;
+  box-shadow:
+    0 0.12em 0.3em rgba(0, 0, 0, 0.35),
+    0 0 0 0.05em rgba(0, 0, 0, 0.25);
+}
+
+.emoji {
+  font-size: 2.4em;
+  line-height: 1;
+  filter: drop-shadow(0 0.04em 0.04em rgba(0, 0, 0, 0.3));
+}
+
+.token[data-current]::before {
+  content: '';
+  position: absolute;
+  inset: -0.28em;
+  border-radius: 50%;
+  border: 0.16em solid var(--c);
+  animation: pulse 1.6s ease-out infinite;
+}
+
+.token[data-moving] {
+  z-index: 2;
+  box-shadow:
+    0 0.5em 0.8em rgba(0, 0, 0, 0.35),
+    0 0 0 0.05em rgba(0, 0, 0, 0.25);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@container board (max-width: 620px) {
+  .layer {
+    font-size: 1.95cqw;
+  }
+  .emoji {
+    font-size: 1.6em;
+  }
+  .token {
+    border-width: 0.1em;
+  }
+}

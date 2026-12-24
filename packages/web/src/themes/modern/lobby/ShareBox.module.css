@@ -1,0 +1,40 @@
+.box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-l);
+  background:
+    radial-gradient(400px 160px at 0% 0%, rgba(255, 255, 255, 0.18), transparent 70%),
+    linear-gradient(135deg, #0f7b55, #0a5b40);
+  color: #fff;
+  box-shadow: var(--shadow-2);
+}
+
+.codeWrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.8;
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  line-height: 1.1;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}

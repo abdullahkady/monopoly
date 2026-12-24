@@ -1,0 +1,176 @@
+import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { Icon } from './Icon';
+import styles from './controls.module.css';
+
+export function Switch({
+  checked,
+  onChange,
+  label,
+  description,
+  disabled,
+}: {
+  checked: boolean;
+  onChange(v: boolean): void;
+  label: ReactNode;
+  description?: ReactNode;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  return (
+    <label className={styles.switchRow} htmlFor={id} data-disabled={disabled || undefined}>
+      <span className={styles.switchText}>
+        <span className={styles.switchLabel}>{label}</span>
+        {description && <span className={styles.description}>{description}</span>}
+      </span>
+      <input
+        id={id}
+        type="checkbox"
+        role="switch"
+        className={styles.switchInput}
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className={styles.switchTrack} aria-hidden>
+        <span className={styles.switchThumb} />
+      </span>
+    </label>
+  );
+}
+
+export function Field({ label, hint, children, htmlFor }: { label: ReactNode; hint?: ReactNode; children: ReactNode; htmlFor?: string }) {
+  return (
+    <div className={styles.field}>
+      <label className={styles.fieldLabel} htmlFor={htmlFor}>
+        {label}
+      </label>
+      {children}
+      {hint && <span className={styles.description}>{hint}</span>}
+    </div>
+  );
+}
+
+export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={[styles.input, props.className].filter(Boolean).join(' ')} />;
+}
+
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  disabled,
+}: {
+  value: T;
+  options: { value: T; label: ReactNode }[];
+  onChange(v: T): void;
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <div className={styles.segmented} role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          className={styles.segment}
+          data-active={o.value === value || undefined}
+          disabled={disabled}
+          onClick={() => onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Number input with -/+ buttons. Typing is local; the value is committed on blur/Enter
+ * (and immediately for the buttons) so remote updates aren't sent per keystroke.
+ */
+export function Stepper({
+  value,
+  onCommit,
+  min = 0,
+  max = Number.MAX_SAFE_INTEGER,
+  step = 1,
+  label,
+  prefix,
+  suffix,
+  disabled,
+  format,
+}: {
+  value: number;
+  onCommit(v: number): void;
+  min?: number;
+  max?: number;
+  step?: number;
+  label: string;
+  prefix?: string;
+  suffix?: string;
+  disabled?: boolean;
+  /** Display transform for the input (e.g. 0.1 → 10 for percentages); `parse` reverses it. */
+  format?: { toInput(v: number): number; fromInput(v: number): number };
+}) {
+  const shown = format ? format.toInput(value) : value;
+  const [draft, setDraft] = useState(String(shown));
+  useEffect(() => setDraft(String(shown)), [shown]);
+  const clamp = (n: number) => Math.min(max, Math.max(min, n));
+  const commit = (raw: string) => {
+    const n = Number(raw);
+    if (!Number.isFinite(n) || raw.trim() === '') return setDraft(String(shown));
+    const next = clamp(format ? format.fromInput(n) : n);
+    setDraft(String(format ? format.toInput(next) : next));
+    if (next !== value) onCommit(next);
+  };
+  const bump = (dir: 1 | -1) => {
+    const next = clamp(Number((value + dir * step).toFixed(6)));
+    if (next !== value) onCommit(next);
+  };
+  return (
+    <div className={styles.stepper} data-disabled={disabled || undefined}>
+      <button type="button" className={styles.stepBtn} onClick={() => bump(-1)} disabled={disabled || value <= min} aria-label={`Decrease ${label}`}>
+        <Icon name="minus" size={16} />
+      </button>
+      <span className={styles.stepValue}>
+        {prefix && <span className={styles.affix}>{prefix}</span>}
+        <input
+          className={styles.stepInput}
+          inputMode="decimal"
+          aria-label={label}
+          value={draft}
+          disabled={disabled}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={(e) => commit(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
+          }}
+          size={Math.max(2, draft.length)}
+        />
+        {suffix && <span className={styles.affix}>{suffix}</span>}
+      </span>
+      <button type="button" className={styles.stepBtn} onClick={() => bump(1)} disabled={disabled || value >= max} aria-label={`Increase ${label}`}>
+        <Icon name="plus" size={16} />
+      </button>
+    </div>
+  );
+}
+
+export function Spinner({ size = 18 }: { size?: number }) {
+  return <span className={styles.spinner} style={{ width: size, height: size }} role="status" aria-label="Loading" />;
+}
+
+export function Card({ children, className, as: Tag = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' }) {
+  return <Tag className={[styles.card, className].filter(Boolean).join(' ')}>{children}</Tag>;
+}
+
+export function Badge({ children, tone = 'neutral', title }: { children: ReactNode; tone?: 'neutral' | 'accent' | 'danger' | 'warn' | 'info'; title?: string }) {
+  return (
+    <span className={styles.badge} data-tone={tone} title={title}>
+      {children}
+    </span>
+  );
+}

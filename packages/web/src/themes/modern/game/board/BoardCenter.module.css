@@ -1,0 +1,175 @@
+.center {
+  grid-row: 2 / 11;
+  grid-column: 2 / 11;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--board-center) 70%, white 30%) 0%, var(--board-center) 65%);
+}
+
+:root[data-scheme='dark'] .center {
+  background: radial-gradient(circle at 50% 45%, #22382d 0%, var(--board-center) 70%);
+}
+
+.stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9em;
+  width: 78%;
+  text-align: center;
+}
+
+.logo {
+  font-size: 1.15em;
+  margin-bottom: 0.3em;
+}
+
+.logo > span {
+  font-size: 1.7em;
+}
+
+.turn {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.35em 0.8em 0.35em 0.4em;
+  border-radius: 2em;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  box-shadow: var(--shadow-1);
+  font-size: 1em;
+  color: var(--text);
+}
+
+.status {
+  min-height: 2.6em;
+  display: grid;
+  place-items: center;
+}
+
+.latest {
+  margin: 0;
+  max-width: 26em;
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--tile-text);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.pot,
+.bank {
+  padding: 0.3em 0.7em;
+  border-radius: 1em;
+  font-size: 0.82em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pot {
+  background: var(--gold);
+  color: #2a1d00;
+}
+
+.bank {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--text-2);
+}
+
+.lastCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  max-width: 24em;
+  padding: 0.6em 0.9em;
+  border-radius: 0.6em;
+  background: #fff7e6;
+  color: #3a2a00;
+  border-left: 0.3em solid #f7941d;
+  box-shadow: var(--shadow-1);
+  text-align: left;
+  font-size: 0.8em;
+}
+
+.lastCard[data-deck='communityChest'] {
+  background: #fffbd6;
+  border-left-color: #d9c600;
+}
+
+.lastDeck {
+  font-size: 0.78em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+.lastText {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Decorative card spaces, classic diagonal placement. */
+.deck {
+  position: absolute;
+  width: 26%;
+  aspect-ratio: 1.55;
+  display: grid;
+  place-items: center;
+  border: 0.14em dashed color-mix(in srgb, var(--board-line) 45%, transparent);
+  border-radius: 0.5em;
+  font-family: var(--font-board);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 0.75em;
+  color: color-mix(in srgb, var(--tile-text) 45%, transparent);
+}
+
+.chest {
+  left: 10%;
+  top: 12%;
+  transform: rotate(135deg);
+}
+
+.chance {
+  right: 10%;
+  bottom: 12%;
+  transform: rotate(-45deg);
+}
+
+@container board (max-width: 620px) {
+  .deck,
+  .lastCard,
+  .bank {
+    display: none;
+  }
+  .stack {
+    gap: 0.6em;
+    width: 88%;
+  }
+  .logo > span {
+    font-size: 1.5em;
+  }
+  .latest {
+    font-size: 1.05em;
+  }
+  .turn {
+    font-size: 1.1em;
+  }
+}
+
+@container board (max-width: 420px) {
+  .latest {
+    font-size: 1.15em;
+  }
+}

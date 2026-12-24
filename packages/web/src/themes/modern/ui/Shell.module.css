@@ -1,0 +1,22 @@
+.shell {
+  min-height: 100dvh;
+  font-family: var(--font);
+  color: var(--text);
+}
+
+.banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: calc(var(--safe-top) + 6px) 12px 6px;
+  background: var(--warn);
+  color: #1d1300;
+  font-size: 13.5px;
+  font-weight: 650;
+}

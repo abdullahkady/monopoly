@@ -1,0 +1,10 @@
+{
+  "name": "Monopoly",
+  "short_name": "Monopoly",
+  "description": "Play classic Monopoly with friends — on one device or many.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f5f2",
+  "theme_color": "#1b7f5b",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
