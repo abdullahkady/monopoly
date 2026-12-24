@@ -30,22 +30,23 @@ export function createGame(opts: CreateGameOptions): GameState;   // shuffles de
 // `events` contains only the events produced by this action; they are also appended to state.log.
 export function applyAction(state: GameState, actor: Actor, action: GameAction | SystemAction): ApplyResult;
 
-// legal.ts
-export function getLegalActions(state: GameState, player: PlayerId): LegalActions;
-// Players the game is blocked on right now (current roller, current bidder, debtor, mortgage deciders,
-// trade recipients are NOT included because trades never block the game).
-export function getPlayersToAct(state: GameState): PlayerId[];
+// legal.ts  (selectors take GameStateView = GameState | PublicGameState and must only read public fields)
+export function getLegalActions(state: GameStateView, player: PlayerId): LegalActions;
+// Players the game is blocked on right now (current roller, current bidder, active debtor, players with
+// pending mortgage decisions). Trade recipients are NOT included because trades never block the game.
+export function getPlayersToAct(state: GameStateView): PlayerId[];
 
 // publicState.ts
 export function toPublicState(state: GameState): PublicGameState;   // strips rngState and deck order
 
 // selectors.ts
-export function calculateRent(state: GameState, space: SpaceIndex, diceTotal: number): number;
-export function netWorth(state: GameState, player: PlayerId): number; // cash + property values (mortgage value if mortgaged) + building cost
-export function ownsFullGroup(state: GameState, player: PlayerId, group: ColorGroup): boolean;
+export function calculateRent(state: GameStateView, space: SpaceIndex, diceTotal: number): number;
+export function netWorth(state: GameStateView, player: PlayerId): number; // cash + property price (mortgage value if mortgaged) + building cost
+export function ownsFullGroup(state: GameStateView, player: PlayerId, group: ColorGroup): boolean;
 
 // bot/index.ts
 // Returns the next action the bot wants to take for `player`, or null if it has nothing to do.
 // Must always return a LEGAL action when getPlayersToAct(state) includes `player`.
-export function chooseBotAction(state: GameState, player: PlayerId): GameAction | null;
+// Must be deterministic and must not read hidden info (accepts GameStateView).
+export function chooseBotAction(state: GameStateView, player: PlayerId): GameAction | null;
 ```

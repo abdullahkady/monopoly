@@ -182,6 +182,8 @@ export interface DebtState {
   creditor: PlayerId | null;
   amount: number;
   reason: string;
+  /** Bank debts that go into the Free Parking pot when paid (freeParking = 'pot': taxes, card fees, jail fines). */
+  toFreeParking?: boolean;
 }
 
 /**
@@ -233,6 +235,13 @@ export interface GameState {
   /** Outstanding debts, resolved in order; debts[0] is active. Non-empty iff phase === 'awaiting-debt'. */
   debts: DebtState[];
   mortgageDecisions: MortgagedTransferDecision[];
+  /**
+   * The current player's turn step underneath any interruption (debts, auctions). `phase` returns to this
+   * once debts and auctions are resolved; equal to `phase` when nothing interrupts. Always set by the engine.
+   */
+  resumePhase?: 'pre-roll' | 'awaiting-buy' | 'awaiting-tax-choice' | 'post-roll';
+  /** Properties of a player bankrupt to the bank, waiting to be auctioned one by one (bankruptcyToBank = 'auction'). */
+  auctionQueue?: SpaceIndex[];
   /** 1-based count of turns started. */
   turnNumber: number;
   /** Rolling buffer of the most recent events (max ~300), for logs and rejoin. */
@@ -368,3 +377,6 @@ export interface LegalActions {
 export type PublicGameState = Omit<GameState, 'rngState' | 'decks'> & {
   decks: Record<DeckId, { remaining: number; held: string[] }>;
 };
+
+/** Read-only selectors (getLegalActions, getPlayersToAct, calculateRent, netWorth, ...) accept either form, so the web client can use them. */
+export type GameStateView = GameState | PublicGameState;
