@@ -32,8 +32,11 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>({ open, onDism
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const t = setTimeout(() => {
-      const first = panelRef.current?.querySelector<HTMLElement>(DIALOG_AUTOFOCUS);
-      (first ?? panelRef.current)?.focus({ preventScroll: true });
+      const panel = panelRef.current;
+      // Someone already focused a field in the dialog; moving focus now would send their next key elsewhere.
+      if (panel?.contains(document.activeElement)) return;
+      const first = panel?.querySelector<HTMLElement>(DIALOG_AUTOFOCUS);
+      (first ?? panel)?.focus({ preventScroll: true });
     }, 30);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && dismissible) {
