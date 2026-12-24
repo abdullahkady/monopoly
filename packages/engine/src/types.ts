@@ -173,6 +173,10 @@ export interface TradeOffer {
   give: TradeOfferSide;
   receive: TradeOfferSide;
   status: 'open' | 'accepted' | 'rejected' | 'cancelled';
+  /** turnNumber when proposed. Set by the engine. */
+  proposedTurn?: number;
+  /** turnNumber when accepted/rejected/cancelled. Closed trades are kept (most recent 40) as trade history. */
+  closedTurn?: number;
 }
 
 /** A player owes money they don't have in cash. They must raise funds and PAY_DEBT, or DECLARE_BANKRUPTCY. */

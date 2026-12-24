@@ -16,7 +16,25 @@ export interface CreateGameOptions {
   now: number;
 }
 
+function validatePlayers(players: PlayerSetup[]): void {
+  if (!Array.isArray(players) || players.length < 2 || players.length > 8) {
+    throw new Error(`createGame: a game needs 2 to 8 players (got ${Array.isArray(players) ? players.length : 'none'}).`);
+  }
+  const ids = new Set<string>();
+  const tokens = new Set<string>();
+  for (const p of players) {
+    if (typeof p.id !== 'string' || p.id === '') throw new Error('createGame: every player needs a non-empty id.');
+    if (p.id === 'system') throw new Error('createGame: "system" is reserved and cannot be a player id.');
+    if (ids.has(p.id)) throw new Error(`createGame: duplicate player id "${p.id}".`);
+    if (tokens.has(p.token)) throw new Error(`createGame: token "${p.token}" is used by more than one player.`);
+    ids.add(p.id);
+    tokens.add(p.token);
+  }
+}
+
+/** Throws an Error on invalid options (2..8 players, unique ids and tokens); the caller is trusted. */
 export function createGame(opts: CreateGameOptions): GameState {
+  validatePlayers(opts.players);
   const { rules } = opts;
   const properties: GameState['properties'] = {};
   for (const i of OWNABLE_INDICES) properties[i] = { owner: null, mortgaged: false, houses: 0 };

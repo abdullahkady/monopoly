@@ -30,7 +30,7 @@ import { payJailFine, payTax, rollForTurn, useJailCard } from './internal/moveme
 import { BANK, pay, payActiveDebt } from './internal/payments.js';
 import { buildHouse, mortgage, resolveMortgaged, sellHouse, unmortgage } from './internal/property.js';
 import { acceptTrade, closeTrade, proposeTrade, revalidateTrades } from './internal/trade.js';
-import { netWorth } from './selectors.js';
+import { incomeTaxPercentAmount } from './selectors.js';
 import type { Actor, ApplyResult, GameAction, GameState, PlayerId, SystemAction } from './types.js';
 
 const fail = (error: string): ApplyResult => ({ ok: false, error });
@@ -112,10 +112,7 @@ function perform(ctx: Ctx, id: PlayerId, a: GameAction): void {
       return;
     }
     case 'CHOOSE_INCOME_TAX': {
-      const amount =
-        a.option === 'percent'
-          ? Math.floor((netWorth(s, id) * s.rules.incomeTaxPercent) / 100)
-          : s.rules.incomeTaxAmount;
+      const amount = a.option === 'percent' ? incomeTaxPercentAmount(s, id) : s.rules.incomeTaxAmount;
       s.resumePhase = 'post-roll';
       payTax(ctx, id, getPlayer(ctx, id).position, amount, 'Income Tax');
       return;

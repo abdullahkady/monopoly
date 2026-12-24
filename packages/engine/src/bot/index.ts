@@ -1,7 +1,8 @@
 import { COLOR_GROUPS, OWNABLE_INDICES, ownableAt, streetAt } from '../board.js';
 import { getLegalActions, getPlayersToAct } from '../legal.js';
-import { buildingRefund, findPlayer, mortgageInterest, ownsFullGroup, unmortgageCost } from '../selectors.js';
-import type { GameAction, GameStateView, LegalActions, Player, PlayerId, SpaceIndex, TradeOffer } from '../types.js';
+import { buildingRefund, findPlayer, ownsFullGroup, unmortgageCost } from '../selectors.js';
+import type { GameAction, GameStateView, LegalActions, Player, PlayerId, SpaceIndex } from '../types.js';
+import { ownersOf, proposeTradeAction, staleProposal, wouldAccept } from './trading.js';
 
 /** Cash the bot tries to keep after buying or bidding. */
 const RESERVE = 150;
@@ -12,25 +13,11 @@ const RICH = 600;
 /** With this few unowned properties left the bot prefers staying in jail (safe from rent). */
 const LATE_GAME_UNOWNED = 6;
 
-type Owners = Map<SpaceIndex, PlayerId | null>;
-
-function ownersOf(state: GameStateView): Owners {
-  return new Map(OWNABLE_INDICES.map((i) => [i, state.properties[i]?.owner ?? null]));
-}
-
 /** True if `player` would own the whole colour group of `space` given the owner map. */
-function completesGroup(owners: Owners, player: PlayerId, space: SpaceIndex): boolean {
+function completesGroup(owners: ReturnType<typeof ownersOf>, player: PlayerId, space: SpaceIndex): boolean {
   const sp = streetAt(space);
   if (!sp) return false;
   return COLOR_GROUPS[sp.group].every((i) => i === space || owners.get(i) === player);
-}
-
-function fullGroups(owners: Owners, player: PlayerId): Set<string> {
-  const out = new Set<string>();
-  for (const [group, lots] of Object.entries(COLOR_GROUPS)) {
-    if (lots.every((i) => owners.get(i) === player)) out.add(group);
-  }
-  return out;
 }
 
 function inMonopoly(state: GameStateView, player: PlayerId, space: SpaceIndex): boolean {
@@ -49,29 +36,6 @@ function maxRaisable(state: GameStateView, me: Player): number {
     if (sp.kind === 'street') total += prop.houses * buildingRefund(state, sp.houseCost);
   }
   return total;
-}
-
-function evaluateTrade(state: GameStateView, me: Player, t: TradeOffer): boolean {
-  const owners = ownersOf(state);
-  const valueOf = (i: SpaceIndex): number => {
-    const sp = ownableAt(i);
-    const prop = state.properties[i];
-    if (!sp || !prop) return 0;
-    return prop.mortgaged ? sp.price - sp.mortgage - mortgageInterest(state, sp.mortgage) * 2 : sp.price;
-  };
-  const gain = t.give.cash + t.give.jailCards * 50 + t.give.properties.reduce((sum, i) => sum + valueOf(i), 0);
-  const loss = t.receive.cash + t.receive.jailCards * 50 + t.receive.properties.reduce((sum, i) => sum + valueOf(i), 0);
-
-  const before = { mine: fullGroups(owners, me.id), theirs: fullGroups(owners, t.from) };
-  const after = new Map(owners);
-  for (const i of t.give.properties) after.set(i, me.id);
-  for (const i of t.receive.properties) after.set(i, t.from);
-  const theirsAfter = fullGroups(after, t.from);
-  const mineAfter = fullGroups(after, me.id);
-  if ([...theirsAfter].some((g) => !before.theirs.has(g))) return false;
-  if ([...before.mine].some((g) => !mineAfter.has(g))) return false;
-  const bonus = [...mineAfter].filter((g) => !before.mine.has(g)).length * 300;
-  return gain + bonus >= loss * 1.25 + 25;
 }
 
 function auctionAction(state: GameStateView, me: Player, la: LegalActions): GameAction {
@@ -135,7 +99,8 @@ function fallback(la: LegalActions): GameAction | null {
 
 /**
  * Deterministic, simple bot. Returns a legal action whenever the game waits on `player`; otherwise only
- * answers open trades addressed to it (or returns null). Reads public state only.
+ * answers open trades addressed to it (or returns null). On its own turn it may propose one trade (see
+ * trading.ts). Reads public state only.
  */
 export function chooseBotAction(state: GameStateView, player: PlayerId): GameAction | null {
   const me = findPlayer(state, player);
@@ -145,7 +110,7 @@ export function chooseBotAction(state: GameStateView, player: PlayerId): GameAct
   const tradeId = la.tradesToRespond[0];
   const trade = tradeId !== undefined ? state.trades.find((t) => t.id === tradeId) : undefined;
   if (trade) {
-    return evaluateTrade(state, me, trade)
+    return wouldAccept(state, me.id, trade)
       ? { type: 'ACCEPT_TRADE', tradeId: trade.id }
       : { type: 'REJECT_TRADE', tradeId: trade.id };
   }
@@ -179,6 +144,10 @@ export function chooseBotAction(state: GameStateView, player: PlayerId): GameAct
     }
     case 'pre-roll':
     case 'post-roll': {
+      const stale = la.isCurrentPlayer ? staleProposal(state, me.id) : undefined;
+      if (stale && la.tradesToCancel.includes(stale.id)) return { type: 'CANCEL_TRADE', tradeId: stale.id };
+      const proposal = proposeTradeAction(state, me, la, RESERVE);
+      if (proposal) return proposal;
       const manage = managementAction(state, me, la);
       if (manage) return manage;
       if (state.phase === 'pre-roll' && me.inJail) {

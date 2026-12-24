@@ -3,7 +3,8 @@ import { tradeContentError } from './checks.js';
 import { emit, getPlayer, type Ctx } from './context.js';
 import { transferProperty } from './property.js';
 
-const CLOSED_TRADES_KEPT = 10;
+/** Closed trades stay in state as public history (the bot uses it to avoid repeating rejected offers). */
+const CLOSED_TRADES_KEPT = 40;
 
 function sanitizeSide(side: TradeOfferSide): TradeOfferSide {
   return { cash: side.cash, jailCards: side.jailCards, properties: [...side.properties] };
@@ -17,6 +18,7 @@ export function proposeTrade(ctx: Ctx, from: PlayerId, to: PlayerId, give: Trade
     give: sanitizeSide(give),
     receive: sanitizeSide(receive),
     status: 'open',
+    proposedTurn: ctx.s.turnNumber,
   };
   ctx.s.trades.push(trade);
   emit(ctx, { type: 'TRADE_PROPOSED', tradeId: trade.id, from, to });
@@ -37,6 +39,7 @@ export function acceptTrade(ctx: Ctx, tradeId: string): void {
   moveSide(ctx, t.give, t.from, t.to);
   moveSide(ctx, t.receive, t.to, t.from);
   t.status = 'accepted';
+  t.closedTurn = ctx.s.turnNumber;
   emit(ctx, { type: 'TRADE_ACCEPTED', tradeId });
 }
 
@@ -44,6 +47,7 @@ export function closeTrade(ctx: Ctx, tradeId: string, status: 'rejected' | 'canc
   const t = ctx.s.trades.find((x) => x.id === tradeId);
   if (!t || t.status !== 'open') return;
   t.status = status;
+  t.closedTurn = ctx.s.turnNumber;
   emit(ctx, status === 'rejected' ? { type: 'TRADE_REJECTED', tradeId } : { type: 'TRADE_CANCELLED', tradeId });
 }
 

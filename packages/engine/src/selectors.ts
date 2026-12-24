@@ -66,6 +66,28 @@ export function netWorth(state: GameStateView, player: PlayerId): number {
   return total;
 }
 
+/**
+ * "Total worth" for the classic 10% Income Tax option: cash + PRINTED price of every property, mortgaged or
+ * not + buildings at cost. Differs from netWorth, which values mortgaged property at its mortgage value.
+ */
+export function incomeTaxWorth(state: GameStateView, player: PlayerId): number {
+  const p = findPlayer(state, player);
+  if (!p) return 0;
+  let total = p.cash;
+  for (const sp of BOARD) {
+    if (!isOwnable(sp)) continue;
+    const prop = state.properties[sp.index];
+    if (!prop || prop.owner !== player) continue;
+    total += sp.price;
+    if (sp.kind === 'street') total += buildingValue(prop.houses, sp.houseCost);
+  }
+  return total;
+}
+
+export function incomeTaxPercentAmount(state: GameStateView, player: PlayerId): number {
+  return Math.floor((incomeTaxWorth(state, player) * state.rules.incomeTaxPercent) / 100);
+}
+
 /** Interest due on a mortgage, rounded up to the next whole dollar. */
 export function mortgageInterest(state: GameStateView, mortgage: number): number {
   return Math.ceil(mortgage * state.rules.mortgageInterestRate - 1e-9);

@@ -23,7 +23,7 @@ import {
   manageError,
   minBid,
 } from './internal/checks.js';
-import { activePlayers, findPlayer, netWorth } from './selectors.js';
+import { activePlayers, findPlayer, incomeTaxPercentAmount } from './selectors.js';
 import type { GameStateView, LegalActions, PlayerId, SpaceIndex } from './types.js';
 
 function spacesWhere(pred: (i: SpaceIndex) => boolean): SpaceIndex[] {
@@ -46,10 +46,7 @@ export function getLegalActions(state: GameStateView, player: PlayerId): LegalAc
   }
 
   const canChooseIncomeTax = ok(checkIncomeTaxChoice(s, player, 'flat'))
-    ? {
-        flat: s.rules.incomeTaxAmount,
-        percent: Math.floor((netWorth(s, player) * s.rules.incomeTaxPercent) / 100),
-      }
+    ? { flat: s.rules.incomeTaxAmount, percent: incomeTaxPercentAmount(s, player) }
     : null;
 
   const canTrade = s.rules.tradingEnabled && ok(manageError(s, player, 'propose'));

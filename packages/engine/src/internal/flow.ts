@@ -57,6 +57,7 @@ export function endGame(ctx: Ctx, winner: PlayerId | null, reason: NonNullable<G
   for (const t of s.trades) {
     if (t.status !== 'open') continue;
     t.status = 'cancelled';
+    t.closedTurn = s.turnNumber;
     emit(ctx, { type: 'TRADE_CANCELLED', tradeId: t.id });
   }
   emit(ctx, { type: 'GAME_OVER', winner, reason });

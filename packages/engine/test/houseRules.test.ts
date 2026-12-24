@@ -77,6 +77,21 @@ describe('taxes', () => {
     expect(pct.state.phase).toBe('post-roll');
     expect(player(act(g, 'p1', { type: 'CHOOSE_INCOME_TAX', option: 'flat' }).state, 'p1').cash).toBe(1300);
   });
+
+  it('the percentage uses printed prices of all property (mortgaged too) plus buildings at cost', () => {
+    const g = act(edit(newGame(2, { incomeTaxMode: 'choice' }), (s) => {
+      player(s, 'p1').position = 1;
+      give(s, 'p1', 39, 37, 5);
+      s.properties[5]!.mortgaged = true;
+      s.properties[39]!.houses = 2;
+      s.properties[37]!.houses = 1;
+      rig(s, [1, 2]);
+    }), 'p1', { type: 'ROLL_DICE' }).state;
+    // cash 1500 + 400 + 350 + 200 (mortgaged, printed price) + 3 houses x $200 = 3050
+    expect(netWorth(g, 'p1')).toBe(2950);
+    expect(getLegalActions(g, 'p1').canChooseIncomeTax).toEqual({ flat: 200, percent: 305 });
+    expect(player(act(g, 'p1', { type: 'CHOOSE_INCOME_TAX', option: 'percent' }).state, 'p1').cash).toBe(1195);
+  });
 });
 
 describe('manageOnlyOnOwnTurn', () => {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, getLegalActions, getPlayersToAct, toPublicState } from '../src/index.js';
+import { applyAction, createGame, DEFAULT_RULES, getLegalActions, getPlayersToAct, toPublicState } from '../src/index.js';
+
+const TOKEN_LIST = ['car', 'dog', 'hat', 'boot', 'ship', 'iron', 'thimble', 'wheelbarrow', 'cat', 'duck'];
 import { act, edit, expectReject, give, newGame, player, rig, types } from './helpers.js';
 
 describe('createGame', () => {
@@ -20,6 +22,20 @@ describe('createGame', () => {
     expect(newGame(2, {}, 7)).toEqual(newGame(2, {}, 7));
     const orders = new Set([1, 2, 3, 4, 5].map((seed) => newGame(2, {}, seed).decks.chance.order.join()));
     expect(orders.size).toBeGreaterThan(1);
+  });
+
+  it('throws a clear error on invalid players', () => {
+    const p = (id: string, token: 'car' | 'dog' | 'hat' = 'car') => ({ id, name: id, token, color: '#000' });
+    const make = (players: ReturnType<typeof p>[]) => () =>
+      createGame({ id: 'g', players, rules: DEFAULT_RULES, seed: 1, now: 0 });
+    expect(make([p('a')])).toThrow(/2 to 8 players \(got 1\)/);
+    const nine = Array.from({ length: 9 }, (_, i) => ({ ...p(`p${i}`), token: TOKEN_LIST[i] as 'car' }));
+    expect(make(nine)).toThrow(/2 to 8 players \(got 9\)/);
+    expect(make([p('a', 'car'), p('a', 'dog')])).toThrow(/duplicate player id "a"/);
+    expect(make([p('a', 'car'), p('b', 'car')])).toThrow(/token "car"/);
+    expect(make([p('', 'car'), p('b', 'dog')])).toThrow(/non-empty id/);
+    expect(make([p('system', 'car'), p('b', 'dog')])).toThrow(/reserved/);
+    expect(make([p('a', 'car'), p('b', 'dog')])).not.toThrow();
   });
 
   it('honours startingCash', () => {
