@@ -138,6 +138,8 @@ interface RuleDefinitionBase<K extends keyof HouseRules> {
   category: RuleCategory;
   /** Rule only applies when this predicate is true (used to hide dependent fields in the editor). */
   visibleWhen?: (rules: HouseRules) => boolean;
+  /** Cannot be changed once the game has started (only in the lobby). */
+  lockedDuringGame?: boolean;
 }
 
 export type RuleDefinition =
@@ -146,7 +148,7 @@ export type RuleDefinition =
   | (RuleDefinitionBase<keyof HouseRules> & { type: 'select'; options: { value: string; label: string }[] });
 
 export const RULE_DEFINITIONS: RuleDefinition[] = [
-  { key: 'startingCash', type: 'number', min: 0, max: 10000, step: 50, unit: '$', category: 'Money', label: 'Starting cash', description: 'Money each player starts with.' },
+  { key: 'startingCash', type: 'number', min: 0, max: 10000, step: 50, unit: '$', category: 'Money', label: 'Starting cash', description: 'Money each player starts with.', lockedDuringGame: true },
   { key: 'goSalary', type: 'number', min: 0, max: 2000, step: 50, unit: '$', category: 'Money', label: 'GO salary', description: 'Collected each time you pass or land on GO.' },
   { key: 'doubleSalaryOnExactGo', type: 'boolean', category: 'Money', label: 'Double salary on GO', description: 'Landing exactly on GO pays double salary.' },
   { key: 'freeParking', type: 'select', options: [{ value: 'nothing', label: 'Nothing happens (official)' }, { value: 'pot', label: 'Jackpot of taxes and fees' }], category: 'Money', label: 'Free Parking', description: 'What happens when you land on Free Parking.' },
@@ -163,9 +165,9 @@ export const RULE_DEFINITIONS: RuleDefinition[] = [
   { key: 'collectRentInJail', type: 'boolean', category: 'Rent', label: 'Collect rent while in jail', description: 'Players in jail still collect rent.' },
 
   { key: 'evenBuild', type: 'boolean', category: 'Building', label: 'Even building', description: 'Houses must be built and sold evenly across a colour group.' },
-  { key: 'limitedBuildings', type: 'boolean', category: 'Building', label: 'Limited houses and hotels', description: 'The bank only has a fixed number of houses and hotels (housing shortage).' },
-  { key: 'totalHouses', type: 'number', min: 0, max: 200, step: 1, category: 'Building', label: 'Houses in bank', description: 'Total houses available.', visibleWhen: (r) => r.limitedBuildings },
-  { key: 'totalHotels', type: 'number', min: 0, max: 100, step: 1, category: 'Building', label: 'Hotels in bank', description: 'Total hotels available.', visibleWhen: (r) => r.limitedBuildings },
+  { key: 'limitedBuildings', type: 'boolean', category: 'Building', label: 'Limited houses and hotels', description: 'The bank only has a fixed number of houses and hotels (housing shortage).', lockedDuringGame: true },
+  { key: 'totalHouses', type: 'number', min: 0, max: 200, step: 1, category: 'Building', label: 'Houses in bank', description: 'Total houses available.', visibleWhen: (r) => r.limitedBuildings, lockedDuringGame: true },
+  { key: 'totalHotels', type: 'number', min: 0, max: 100, step: 1, category: 'Building', label: 'Hotels in bank', description: 'Total hotels available.', visibleWhen: (r) => r.limitedBuildings, lockedDuringGame: true },
   { key: 'buildingSellRatio', type: 'number', min: 0, max: 1, step: 0.05, unit: 'x', category: 'Building', label: 'Building resale value', description: 'Fraction of the build cost refunded when selling buildings back to the bank.' },
   { key: 'requireUnmortgagedGroupToBuild', type: 'boolean', category: 'Building', label: 'No building on mortgaged groups', description: 'You cannot build if any lot in the colour group is mortgaged.' },
 

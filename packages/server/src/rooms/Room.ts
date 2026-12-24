@@ -1,5 +1,5 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
-import { applyAction, createGame, DEFAULT_RULES, normalizeRules, toPublicState } from '@monopoly/engine';
+import { applyAction, createGame, DEFAULT_RULES, normalizeRules, RULE_DEFINITIONS, toPublicState } from '@monopoly/engine';
 import type { Actor, GameAction, GameEvent, GameState, HouseRules, PlayerId, SystemAction, TokenId } from '@monopoly/engine';
 import { MAX_SEATS, MIN_SEATS } from '@monopoly/protocol';
 import type {
@@ -14,6 +14,8 @@ import type {
 import type { Logger } from '../log.js';
 import { UserError } from '../validate.js';
 import { RoomTimers, type TimerHost } from './timers.js';
+
+const LOCKED_DURING_GAME = new Set<string>(RULE_DEFINITIONS.filter((d) => d.lockedDuringGame).map((d) => d.key));
 
 export interface SeatData {
   playerId: PlayerId;
@@ -336,7 +338,11 @@ export class Room implements TimerHost {
     }
     const merged: Record<string, unknown> = { ...this.rules };
     for (const [key, value] of Object.entries(partial)) {
-      if (key in DEFAULT_RULES && typeof value === typeof DEFAULT_RULES[key as keyof HouseRules]) merged[key] = value;
+      if (!(key in DEFAULT_RULES) || typeof value !== typeof DEFAULT_RULES[key as keyof HouseRules]) continue;
+      if (this.game && LOCKED_DURING_GAME.has(key) && value !== merged[key]) {
+        throw new UserError('That rule can only be changed before the game starts');
+      }
+      merged[key] = value;
     }
     this.rules = normalizeRules(merged);
     if (this.game) this.game = { ...this.game, rules: this.rules };
