@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useRoom, useRoomCode } from '../../../core';
+import { GameUiProvider, useGameUi, useRoom, useRoomCode } from '../../../core';
 import { Segmented } from '../ui/controls';
 import { RoomGate } from '../ui/RoomGate';
 import { Shell } from '../ui/Shell';
@@ -7,7 +7,6 @@ import { ActionBar } from './actions/ActionBar';
 import { Board } from './board/Board';
 import { GameDialogs } from './dialogs/GameDialogs';
 import { GameHeader } from './GameHeader';
-import { GameUiProvider, useGameUi } from './GameUi';
 import { EventLog } from './panels/EventLog';
 import { PlayerList } from './panels/PlayerList';
 import styles from './GameScreen.module.css';

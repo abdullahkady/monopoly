@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useConfirmState } from '../../../core';
+import { useConfirmState, type AskConfirm } from '../../../core';
 import { Button } from './Button';
 import { Sheet } from './Sheet';
 
@@ -33,4 +33,10 @@ export function useConfirm(): [ReactNode, (opts: ConfirmOptions) => Promise<bool
     </Sheet>
   );
   return [dialog, confirm];
+}
+
+/** useConfirm for core models: the request's message becomes the dialog's paragraph. */
+export function useAskConfirm(): [ReactNode, AskConfirm] {
+  const [dialog, confirm] = useConfirm();
+  return [dialog, ({ message, ...request }) => confirm({ ...request, body: <p>{message}</p> })];
 }

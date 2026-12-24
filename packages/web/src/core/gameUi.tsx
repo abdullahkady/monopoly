@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import type { PlayerId, TradeOffer } from '../../../core';
+import type { PlayerId, TradeOffer } from '@monopoly/engine';
 
 /** Which sheet the game screen shows (only one at a time). */
 export type GamePanel =
@@ -12,7 +12,7 @@ export type GamePanel =
   | { kind: 'results' }
   | null;
 
-interface GameUi {
+export interface GameUi {
   code: string;
   panel: GamePanel;
   open(panel: GamePanel): void;

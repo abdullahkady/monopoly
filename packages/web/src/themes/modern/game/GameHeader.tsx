@@ -1,7 +1,6 @@
-import { formatDuration, useActions, useAppNavigation, useGame, useRoom, useRoomTimers } from '../../../core';
+import { formatDuration, useActions, useAppNavigation, useGame, useGameUi, useRoom, useRoomTimers } from '../../../core';
 import { IconButton } from '../ui/Button';
 import { Icon } from '../ui/Icon';
-import { useGameUi } from './GameUi';
 import styles from './GameHeader.module.css';
 
 export function GameHeader({ code }: { code: string }) {

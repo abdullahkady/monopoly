@@ -1,9 +1,8 @@
-import { debtGuidance, formatMoney, propertiesByGroup, readableTextColor, useGame, useLegal } from '../../../../core';
+import { debtGuidance, formatMoney, propertiesByGroup, readableTextColor, useGame, useGameUi, useLegal } from '../../../../core';
 import { AnimatedMoney } from '../../ui/AnimatedMoney';
 import { CashTray } from '../../ui/Banknotes';
 import { Sheet } from '../../ui/Sheet';
 import { HousePiece } from '../board/art';
-import { useGameUi } from '../GameUi';
 import { PropertyActions } from './PropertyActions';
 import styles from './dialogs.module.css';
 

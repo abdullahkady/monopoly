@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useActions, useAppNavigation, useGame, useRoom, useRoomRules } from '../../../../core';
+import { useActions, useAppNavigation, useGame, useGameUi, useRoom, useRoomRules } from '../../../../core';
 import { AppearanceSheet } from '../../ui/AppearanceMenu';
 import { Button } from '../../ui/Button';
 import { useConfirm } from '../../ui/Confirm';
 import { Sheet } from '../../ui/Sheet';
 import { RuleEditor, RulesSummary } from '../../rules/RuleEditor';
-import { useGameUi } from '../GameUi';
 import styles from './dialogs.module.css';
 
 export function MenuSheet({ code, open, onClose }: { code: string; open: boolean; onClose(): void }) {

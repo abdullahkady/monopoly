@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { useSeatTakeovers, type SeatTakeover } from '../../../../core';
+import { useTakeSeat, type SeatTakeover } from '../../../../core';
 import { Button, type ButtonProps } from '../../ui/Button';
-import { useConfirm } from '../../ui/Confirm';
+import { useAskConfirm } from '../../ui/Confirm';
 
 /** Takes over a seat for this device (seat:assign 'me'), asking first when the bot plays it. */
 export function TakeSeatButton({
@@ -10,23 +10,11 @@ export function TakeSeatButton({
   children,
   ...button
 }: { code: string; takeover: SeatTakeover; children?: ReactNode } & Omit<ButtonProps, 'onClick' | 'children'>) {
-  const { take } = useSeatTakeovers(code);
-  const [dialog, confirm] = useConfirm();
-  const { seat } = takeover;
-  const onClick = async () => {
-    if (takeover.confirm) {
-      const ok = await confirm({
-        title: takeover.confirm,
-        body: <p>The bot stops playing {seat.name}. You'll make {seat.name}'s decisions from this device.</p>,
-        confirmLabel: `Play as ${seat.name}`,
-      });
-      if (!ok) return;
-    }
-    await take(seat.playerId);
-  };
+  const [dialog, ask] = useAskConfirm();
+  const take = useTakeSeat(code, takeover, ask);
   return (
     <>
-      <Button {...button} onClick={onClick}>
+      <Button {...button} onClick={take}>
         {children ?? takeover.label}
       </Button>
       {dialog}

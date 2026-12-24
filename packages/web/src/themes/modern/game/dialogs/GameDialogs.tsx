@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useAuction, useGame, useLiveEvents, useNotices } from '../../../../core';
-import { useGameUi } from '../GameUi';
+import { useAuction, useGame, useGameUi, useLiveEvents, useNotices } from '../../../../core';
 import { AuctionSheet } from './AuctionSheet';
 import { CardReveal } from './CardReveal';
 import { GameOver } from './GameOver';

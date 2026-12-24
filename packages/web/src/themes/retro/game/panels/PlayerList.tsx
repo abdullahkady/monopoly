@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  netWorth,
-  PROPERTY_GROUP_ORDER,
   groupColor,
   groupSpaces,
+  netWorth,
   propertiesByGroup,
+  PROPERTY_GROUP_ORDER,
   useGame,
+  useGameUi,
   useLegal,
   useSeatTakeovers,
   type Player,
@@ -19,7 +20,6 @@ import { Button } from '../../ui/Button';
 import { Badge } from '../../ui/controls';
 import { TokenAvatar } from '../../ui/TokenAvatar';
 import { TakeSeatButton } from '../actions/TakeSeatButton';
-import { useGameUi } from '../GameUi';
 import styles from './PlayerList.module.css';
 
 export function PlayerList({ code }: { code: string }) {

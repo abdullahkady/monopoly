@@ -6,6 +6,7 @@ import {
   seatPermissions,
   useActions,
   useGame,
+  useGameUi,
   useRoom,
   useSeatTakeovers,
   useSession,
@@ -16,7 +17,6 @@ import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { TokenAvatar } from '../../ui/TokenAvatar';
 import { TakeSeatButton } from '../actions/TakeSeatButton';
-import { useGameUi } from '../GameUi';
 import styles from './overlays.module.css';
 
 function SeatFix({ code, seat, room }: { code: string; seat: Seat; room: RoomSnapshot }) {

@@ -73,11 +73,31 @@ export {
   type SeatTakeoverReason,
 } from './seats';
 export { useSeatTakeovers, type SeatTakeoversView } from './hooks/useSeatTakeovers';
+export { useTakeSeat, useSpectatorModel, type SpectatorModel } from './hooks/useTakeSeat';
+export { GameUiProvider, useGameUi, type GameUi, type GamePanel } from './gameUi';
+export {
+  decisionShape,
+  actionBarHeadline,
+  describeTurn,
+  type ActionBarHeadline,
+  type ActionBarHeadlineInput,
+  type TurnDecision,
+} from './turnActions';
+export {
+  useActionBarModel,
+  useTurnActionsModel,
+  useManageTradeModel,
+  useSeatSwitcher,
+  type ActionBarModel,
+  type TurnActionsModel,
+  type ManageTradeModel,
+  type SeatSwitcherModel,
+} from './hooks/useActionBar';
 export { useTapGuard, isStrayTap, DOUBLE_TAP_MS } from './hooks/useTapGuard';
 
 // Headless UI behaviour (themes own the markup)
 export { useDialog, DIALOG_AUTOFOCUS, type DialogOptions, type DialogBehaviour } from './hooks/useDialog';
-export { useConfirmState, type ConfirmState } from './hooks/useConfirm';
+export { useConfirmState, type ConfirmState, type ConfirmRequest, type AskConfirm } from './hooks/useConfirm';
 export { usePendingAction, type PendingAction } from './hooks/usePendingAction';
 export { useNumberField, type NumberField, type NumberFieldOptions } from './hooks/useNumberField';
 export {

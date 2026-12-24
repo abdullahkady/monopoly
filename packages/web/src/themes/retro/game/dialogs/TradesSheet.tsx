@@ -1,8 +1,7 @@
-import { tradeFromPerspective, useActions, useGame, useLegal, type TradeOffer } from '../../../../core';
+import { tradeFromPerspective, useActions, useGame, useGameUi, useLegal, type TradeOffer } from '../../../../core';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { TokenAvatar } from '../../ui/TokenAvatar';
-import { useGameUi } from '../GameUi';
 import { TradeSideSummary } from './TradeComposer';
 import styles from './trade.module.css';
 
