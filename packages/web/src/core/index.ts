@@ -93,6 +93,24 @@ export {
   type ManageTradeModel,
   type SeatSwitcherModel,
 } from './hooks/useActionBar';
+export {
+  playerOrder,
+  seatBadges,
+  ownershipStrip,
+  type BadgeTone,
+  type SeatBadge,
+  type OwnershipStripGroup,
+} from './playerPanel';
+export {
+  usePlayerListModel,
+  usePlayerCardModel,
+  useEventLogModel,
+  useGameHeaderModel,
+  type PlayerListModel,
+  type PlayerCardModel,
+  type EventLogLine,
+  type GameHeaderModel,
+} from './hooks/usePanels';
 export { useTapGuard, isStrayTap, DOUBLE_TAP_MS } from './hooks/useTapGuard';
 
 // Headless UI behaviour (themes own the markup)
@@ -186,7 +204,7 @@ export {
 export { GROUP_COLORS, GROUP_LABELS, GROUP_ORDER, BOARD_COLORS, readableTextColor } from './colors';
 
 // Text
-export { formatEvent, type EventLine, type EventTone, type EventIcon } from './formatEvent';
+export { formatEvent, EVENT_ICON_EMOJI, type EventLine, type EventTone, type EventIcon } from './formatEvent';
 export {
   formatMoney,
   formatMoneyDelta,

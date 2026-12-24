@@ -1,48 +1,35 @@
-import { formatDuration, useActions, useAppNavigation, useGame, useGameUi, useRoom, useRoomTimers } from '../../../core';
+import { useGameHeaderModel } from '../../../core';
 import { IconButton } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import styles from './GameHeader.module.css';
 
 export function GameHeader({ code }: { code: string }) {
-  const { room, isHost } = useRoom(code);
-  const g = useGame(code);
-  const timers = useRoomTimers(code);
-  const actions = useActions(code);
-  const nav = useAppNavigation();
-  const ui = useGameUi();
-  if (!room || !g.game) return null;
-
-  const mine = new Set(g.myPlayerIds);
-  const incoming = g.game.trades.filter((t) => t.status === 'open' && mine.has(t.to)).length;
-  const outgoing = g.game.trades.filter((t) => t.status === 'open' && mine.has(t.from)).length;
-  const canPause = !g.finished && !g.paused && (isHost || g.mySeats.length > 0);
-  const low = timers.timeLimit.active && timers.timeLimit.remainingMs < 5 * 60_000;
+  const m = useGameHeaderModel(code);
+  if (!m.ready) return null;
 
   return (
     <header className={styles.header}>
-      <IconButton icon="chevronLeft" label="Home" onClick={nav.goHome} size="sm" />
+      <IconButton icon="chevronLeft" label="Home" onClick={m.goHome} size="sm" />
       <div className={styles.titles}>
-        <span className={styles.name}>{room.name}</span>
+        <span className={styles.name}>{m.roomName}</span>
         <span className={styles.meta}>
-          <span className={styles.code}>{room.code}</span> ·{' '}
-          <span data-testid="turn-number" data-turn={g.game.turnNumber}>
-            Turn {g.game.turnNumber}
+          <span className={styles.code}>{m.roomCode}</span> ·{' '}
+          <span data-testid="turn-number" data-turn={m.turnNumber}>
+            Turn {m.turnNumber}
           </span>
         </span>
       </div>
 
-      {timers.timeLimit.active && (
-        <span className={styles.chip} data-warn={low || undefined} title="Time left in the game">
+      {m.timeLeft && (
+        <span className={styles.chip} data-warn={m.timeLeft.low || undefined} title="Time left in the game">
           <Icon name="clock" size={14} />
-          {formatDuration(timers.timeLimit.remainingMs)}
+          {m.timeLeft.text}
         </span>
       )}
 
-      {(incoming > 0 || outgoing > 0) && (
-        <IconButton icon="trade" label={`Trades (${incoming} incoming)`} badge={incoming} size="sm" onClick={() => ui.open({ kind: 'trades' })} />
-      )}
-      {canPause && <IconButton icon="pause" label="Pause game" size="sm" onClick={actions.pause} />}
-      <IconButton icon="more" label="Menu" size="sm" onClick={() => ui.open({ kind: 'menu' })} />
+      {m.trades && <IconButton icon="trade" label={m.trades.label} badge={m.trades.incoming} size="sm" onClick={m.openTrades} />}
+      {m.canPause && <IconButton icon="pause" label="Pause game" size="sm" onClick={m.pause} />}
+      <IconButton icon="more" label="Menu" size="sm" onClick={m.openMenu} />
     </header>
   );
 }

@@ -22,6 +22,25 @@ export type EventIcon =
   | 'bankrupt'
   | 'trophy';
 
+/** Default emoji per event icon (themes may draw their own). */
+export const EVENT_ICON_EMOJI: Record<EventIcon, string> = {
+  start: '🏁',
+  turn: '➡️',
+  dice: '🎲',
+  move: '👣',
+  money: '💵',
+  property: '🏠',
+  card: '🃏',
+  jail: '🚔',
+  auction: '🔨',
+  build: '🏗️',
+  mortgage: '🏦',
+  trade: '🤝',
+  debt: '⚠️',
+  bankrupt: '💥',
+  trophy: '🏆',
+};
+
 export interface EventLine {
   id: number;
   turn: number;

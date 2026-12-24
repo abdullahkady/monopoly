@@ -1,61 +1,34 @@
-import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  groupColor,
-  groupSpaces,
-  netWorth,
-  propertiesByGroup,
-  PROPERTY_GROUP_ORDER,
-  useGame,
-  useGameUi,
-  useLegal,
-  useSeatTakeovers,
-  type Player,
-  type Seat,
-} from '../../../../core';
+import { usePlayerCardModel, usePlayerListModel, type Player, type SeatBadge, type Seat } from '../../../../core';
 import { AnimatedMoney } from '../../ui/AnimatedMoney';
-import { CashFan } from '../../ui/Banknotes';
-import { HousePiece } from '../board/art';
 import { Button } from '../../ui/Button';
 import { Badge } from '../../ui/controls';
 import { TokenAvatar } from '../../ui/TokenAvatar';
+import { CashFan } from '../../ui/Banknotes';
+import { HousePiece } from '../board/art';
 import { TakeSeatButton } from '../actions/TakeSeatButton';
 import styles from './PlayerList.module.css';
 
 export function PlayerList({ code }: { code: string }) {
-  const g = useGame(code);
-  const [expanded, setExpanded] = useState<string | null>(null);
-  if (!g.game) return null;
-  const ordered = [...g.players.filter((p) => !p.bankrupt), ...g.players.filter((p) => p.bankrupt)];
+  const m = usePlayerListModel(code);
+  if (!m.ready) return null;
   return (
     <ul className={styles.list}>
-      {ordered.map((p) => (
-        <PlayerCard
-          key={p.id}
-          code={code}
-          player={p}
-          seat={g.seat(p.id)}
-          expanded={expanded === p.id}
-          onToggle={() => setExpanded((e) => (e === p.id ? null : p.id))}
-        />
+      {m.players.map(({ player, seat, expanded, toggle }) => (
+        <PlayerCard key={player.id} code={code} player={player} seat={seat} expanded={expanded} onToggle={toggle} />
       ))}
     </ul>
   );
 }
 
-function SeatBadges({ player, seat, mine, current }: { player: Player; seat: Seat | null; mine: boolean; current: boolean }) {
+function SeatBadges({ badges }: { badges: SeatBadge[] }) {
   return (
     <span className={styles.badges}>
-      {current && !player.bankrupt && <Badge tone="accent">Turn</Badge>}
-      {mine && <Badge>You</Badge>}
-      {seat?.controller.kind === 'bot' && <Badge tone="info">Bot</Badge>}
-      {seat?.controller.kind === 'vacant' && <Badge tone="warn">Open seat</Badge>}
-      {seat?.controller.kind === 'human' && !seat.connected && <Badge tone="danger">Offline</Badge>}
-      {player.inJail && <Badge tone="warn">In jail</Badge>}
-      {player.bankrupt && <Badge tone="danger">Bankrupt</Badge>}
-      {player.jailCards.length > 0 && (
-        <Badge title="Get Out of Jail Free cards">🎟 {player.jailCards.length}</Badge>
-      )}
+      {badges.map((b) => (
+        <Badge key={b.id} tone={b.tone} title={b.title}>
+          {b.label}
+        </Badge>
+      ))}
     </span>
   );
 }
@@ -73,68 +46,52 @@ function PlayerCard({
   expanded: boolean;
   onToggle(): void;
 }) {
-  const g = useGame(code);
-  const ui = useGameUi();
-  const legal = useLegal(code, g.controlledSeat?.playerId);
-  const game = g.game!;
-  const current = !g.finished && g.currentPlayer?.id === player.id;
-  const mine = g.myPlayerIds.includes(player.id);
-  const worth = netWorth(game, player.id);
-  const groups = propertiesByGroup(game, player.id);
-  const canTrade = !!legal?.canProposeTrade && !mine && !player.bankrupt && g.controlledSeat?.playerId !== player.id;
-  const takeover = useSeatTakeovers(code).forSeat(player.id);
-  const reclaim = takeover?.reason === 'reclaim' ? takeover : null;
+  const m = usePlayerCardModel(code, player, seat);
 
   return (
     <li
       className={styles.card}
       data-testid={`player-card-${player.id}`}
       data-cash={player.cash}
-      data-worth={worth}
-      data-current={current || undefined}
+      data-worth={m.worth}
+      data-current={m.current || undefined}
       data-bankrupt={player.bankrupt || undefined}
       style={{ ['--c' as string]: player.color }}
     >
       <button type="button" className={styles.head} onClick={onToggle} aria-expanded={expanded}>
-        <TokenAvatar token={player.token} color={player.color} size={38} ring={current && !player.bankrupt} dimmed={player.bankrupt} />
+        <TokenAvatar token={player.token} color={player.color} size={38} ring={m.current && !player.bankrupt} dimmed={player.bankrupt} />
         <span className={styles.info}>
           <span className={styles.name}>{player.name}</span>
-          <SeatBadges player={player} seat={seat} mine={mine} current={current} />
+          <SeatBadges badges={m.badges} />
         </span>
         <span className={styles.money}>
           <CashFan cash={player.cash} />
           <span className={styles.moneyText}>
             <AnimatedMoney value={player.cash} className={styles.cash} />
-            <span className={styles.worth}>Worth ${worth.toLocaleString('en-US')}</span>
+            <span className={styles.worth}>Worth ${m.worth.toLocaleString('en-US')}</span>
           </span>
         </span>
       </button>
 
       <div className={styles.strip} aria-hidden>
-        {PROPERTY_GROUP_ORDER.map((key) => {
-          const owned = groups.find((gr) => gr.key === key);
-          return (
-            <span key={key} className={styles.group}>
-              {groupSpaces(key).map((i) => {
-                const s = owned?.spaces.find((x) => x.index === i);
-                return (
-                  <span
-                    key={i}
-                    className={styles.pip}
-                    data-owned={!!s || undefined}
-                    data-mortgaged={s?.state.mortgaged || undefined}
-                    style={s ? { background: groupColor(key) } : undefined}
-                  />
-                );
-              })}
-            </span>
-          );
-        })}
+        {m.strip.map((group) => (
+          <span key={group.key} className={styles.group}>
+            {group.pips.map((pip) => (
+              <span
+                key={pip.index}
+                className={styles.pip}
+                data-owned={pip.owned || undefined}
+                data-mortgaged={pip.mortgaged || undefined}
+                style={pip.owned ? { background: group.color } : undefined}
+              />
+            ))}
+          </span>
+        ))}
       </div>
 
-      {reclaim && (
+      {m.reclaim && (
         <div className={styles.takeover}>
-          <TakeSeatButton code={code} takeover={reclaim} size="sm" variant="primary" icon="play" block />
+          <TakeSeatButton code={code} takeover={m.reclaim} size="sm" variant="primary" icon="play" block />
         </div>
       )}
 
@@ -147,10 +104,10 @@ function PlayerCard({
             exit={{ height: 0, opacity: 0 }}
           >
             <div className={styles.detailsInner}>
-              {groups.length === 0 ? (
+              {m.groups.length === 0 ? (
                 <p className={styles.none}>No properties yet.</p>
               ) : (
-                groups.map((gr) => (
+                m.groups.map((gr) => (
                   <div key={gr.key} className={styles.detailGroup}>
                     {gr.spaces.map(({ index, space, state }) => (
                       <button
@@ -159,7 +116,7 @@ function PlayerCard({
                         className={styles.prop}
                         data-mortgaged={state.mortgaged || undefined}
                         style={{ ['--g' as string]: gr.color }}
-                        onClick={() => ui.open({ kind: 'space', index })}
+                        onClick={() => m.openSpace(index)}
                       >
                         {space.name}
                         {state.houses > 0 && (
@@ -177,12 +134,12 @@ function PlayerCard({
                   </div>
                 ))
               )}
-              {canTrade && (
-                <Button size="sm" variant="soft" icon="trade" onClick={() => ui.open({ kind: 'trade', partner: player.id })}>
+              {m.canTrade && (
+                <Button size="sm" variant="soft" icon="trade" onClick={m.proposeTrade}>
                   Propose a trade to {player.name}
                 </Button>
               )}
-              {takeover && !reclaim && <TakeSeatButton code={code} takeover={takeover} size="sm" variant="soft" icon="play" />}
+              {m.takeover && !m.reclaim && <TakeSeatButton code={code} takeover={m.takeover} size="sm" variant="soft" icon="play" />}
             </div>
           </motion.div>
         )}
