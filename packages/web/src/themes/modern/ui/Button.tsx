@@ -1,4 +1,5 @@
-import { forwardRef, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { usePendingAction } from '../../../core';
 import { Icon, type IconName } from './Icon';
 import styles from './Button.module.css';
 
@@ -20,24 +21,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { variant = 'secondary', size = 'md', block, icon, iconRight, hint, className, children, onClick, disabled, type = 'button', ...rest },
   ref,
 ) {
-  const [pending, setPending] = useState(false);
-  const handle = async (e: MouseEvent<HTMLButtonElement>) => {
-    if (pending || !onClick) return;
-    const r = onClick(e);
-    if (r instanceof Promise) {
-      setPending(true);
-      try {
-        await r;
-      } finally {
-        setPending(false);
-      }
-    }
-  };
+  const { pending, run } = usePendingAction(onClick);
   const cls = [styles.btn, styles[variant], styles[size], block && styles.block, hint && styles.withHint, className]
     .filter(Boolean)
     .join(' ');
   return (
-    <button ref={ref} type={type} className={cls} onClick={handle} disabled={disabled || pending} aria-busy={pending || undefined} {...rest}>
+    <button ref={ref} type={type} className={cls} onClick={run} disabled={disabled || pending} aria-busy={pending || undefined} {...rest}>
       {pending ? <span className={styles.spinner} aria-hidden /> : icon && <Icon name={icon} size={size === 'sm' ? 16 : 18} />}
       {(children || hint) && (
         <span className={styles.label}>

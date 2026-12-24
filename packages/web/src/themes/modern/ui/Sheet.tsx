@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
+import { useDialog } from '../../../core';
 import { IconButton } from './Button';
 import styles from './Sheet.module.css';
 
@@ -25,32 +26,7 @@ export interface SheetProps {
 /** Modal dialog: a bottom sheet on phones, a centred card on wider screens. */
 export function Sheet({ open, onClose, title, subtitle, header, footer, size = 'md', dismissible, className, testId, children }: SheetProps) {
   const canDismiss = (dismissible ?? true) && !!onClose;
-  const titleId = useId();
-  const panel = useRef<HTMLDivElement>(null);
-  // Callers often pass an inline onClose; re-running the focus effect on every render would steal focus.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const t = setTimeout(() => {
-      const first = panel.current?.querySelector<HTMLElement>('[data-autofocus], input, select, textarea, button:not([data-close])');
-      (first ?? panel.current)?.focus({ preventScroll: true });
-    }, 30);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && canDismiss) {
-        e.stopPropagation();
-        onCloseRef.current?.();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      clearTimeout(t);
-      document.removeEventListener('keydown', onKey);
-      previous?.focus?.({ preventScroll: true });
-    };
-  }, [open, canDismiss]);
+  const { panelRef, titleId } = useDialog({ open, onDismiss: onClose, dismissible: canDismiss });
 
   return createPortal(
     <AnimatePresence>
@@ -65,7 +41,7 @@ export function Sheet({ open, onClose, title, subtitle, header, footer, size = '
             onClick={canDismiss ? onClose : undefined}
           />
           <motion.div
-            ref={panel}
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}

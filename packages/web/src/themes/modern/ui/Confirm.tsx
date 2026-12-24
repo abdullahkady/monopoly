@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useConfirmState } from '../../../core';
 import { Button } from './Button';
 import { Sheet } from './Sheet';
 
@@ -11,21 +12,7 @@ interface ConfirmOptions {
 
 /** `const [dialog, confirm] = useConfirm(); if (await confirm({...})) ...` — render `dialog` somewhere. */
 export function useConfirm(): [ReactNode, (opts: ConfirmOptions) => Promise<boolean>] {
-  const [opts, setOpts] = useState<ConfirmOptions | null>(null);
-  const resolver = useRef<(v: boolean) => void>();
-
-  const confirm = useCallback((o: ConfirmOptions) => {
-    setOpts(o);
-    return new Promise<boolean>((resolve) => {
-      resolver.current = resolve;
-    });
-  }, []);
-
-  const finish = (v: boolean) => {
-    resolver.current?.(v);
-    resolver.current = undefined;
-    setOpts(null);
-  };
+  const { options: opts, confirm, finish } = useConfirmState<ConfirmOptions>();
 
   const dialog = (
     <Sheet

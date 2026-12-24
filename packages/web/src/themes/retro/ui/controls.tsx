@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useNumberField, type NumberFieldOptions } from '../../../core';
 import { Icon } from './Icon';
 import styles from './controls.module.css';
 
@@ -87,72 +88,23 @@ export function Segmented<T extends string>({
   );
 }
 
-/**
- * Number input with -/+ buttons. The value is committed (clamped) on blur/Enter and immediately for
- * the buttons. `onInput`, if given, also receives every valid value while typing (range-clamped),
- * so drafts can update live; the parent decides whether to debounce remote updates.
- * Outside changes of `value` replace the text unless the user has typed since the last commit;
- * changing `resync` always replaces it (e.g. after the server refused the typed value).
- */
+/** Number input with -/+ buttons (behaviour: `useNumberField`). */
 export function Stepper({
-  value,
-  onCommit,
-  onInput,
-  min = 0,
-  max = Number.MAX_SAFE_INTEGER,
-  step = 1,
   label,
   prefix,
   suffix,
   disabled,
-  format,
-  resync,
-}: {
-  value: number;
-  onCommit(v: number): void;
-  onInput?(v: number): void;
-  min?: number;
-  max?: number;
-  step?: number;
+  ...field
+}: NumberFieldOptions & {
   label: string;
   prefix?: string;
   suffix?: string;
   disabled?: boolean;
-  /** Display transform for the input (e.g. 0.1 → 10 for percentages); `parse` reverses it. */
-  format?: { toInput(v: number): number; fromInput(v: number): number };
-  resync?: number;
 }) {
-  const shown = format ? format.toInput(value) : value;
-  const [draft, setDraft] = useState(String(shown));
-  /** The user typed something that hasn't been committed yet. */
-  const editing = useRef(false);
-  const lastResync = useRef(resync);
-  useEffect(() => {
-    if (lastResync.current !== resync) {
-      lastResync.current = resync;
-      editing.current = false;
-    }
-    if (!editing.current) setDraft(String(shown));
-  }, [shown, resync]);
-  const clamp = (n: number) => Math.min(max, Math.max(min, n));
-  const parse = (raw: string) => {
-    const n = Number(raw);
-    return Number.isFinite(n) && raw.trim() !== '' ? clamp(format ? format.fromInput(n) : n) : null;
-  };
-  const commit = (raw: string) => {
-    editing.current = false;
-    const next = parse(raw);
-    if (next === null) return setDraft(String(shown));
-    setDraft(String(format ? format.toInput(next) : next));
-    if (next !== value || onInput) onCommit(next);
-  };
-  const bump = (dir: 1 | -1) => {
-    const next = clamp(Number((value + dir * step).toFixed(6)));
-    if (next !== value) onCommit(next);
-  };
+  const f = useNumberField(field);
   return (
     <div className={styles.stepper} data-disabled={disabled || undefined}>
-      <button type="button" className={styles.stepBtn} onClick={() => bump(-1)} disabled={disabled || value <= min} aria-label={`Decrease ${label}`}>
+      <button type="button" className={styles.stepBtn} onClick={f.decrement} disabled={disabled || !f.canDecrement} aria-label={`Decrease ${label}`}>
         <Icon name="minus" size={16} />
       </button>
       <span className={styles.stepValue}>
@@ -161,23 +113,13 @@ export function Stepper({
           className={styles.stepInput}
           inputMode="decimal"
           aria-label={label}
-          value={draft}
           disabled={disabled}
-          onChange={(e) => {
-            editing.current = true;
-            setDraft(e.target.value);
-            const next = onInput ? parse(e.target.value) : null;
-            if (next !== null) onInput?.(next);
-          }}
-          onBlur={(e) => commit(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
-          }}
-          style={{ width: `${Math.max(1, draft.length) + 1}ch` }}
+          {...f.inputProps}
+          style={{ width: `${Math.max(1, f.draft.length) + 1}ch` }}
         />
         {suffix && <span className={styles.affix}>{suffix}</span>}
       </span>
-      <button type="button" className={styles.stepBtn} onClick={() => bump(1)} disabled={disabled || value >= max} aria-label={`Increase ${label}`}>
+      <button type="button" className={styles.stepBtn} onClick={f.increment} disabled={disabled || !f.canIncrement} aria-label={`Increase ${label}`}>
         <Icon name="plus" size={16} />
       </button>
     </div>

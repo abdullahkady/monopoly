@@ -74,6 +74,21 @@ export {
 } from './seats';
 export { useSeatTakeovers, type SeatTakeoversView } from './hooks/useSeatTakeovers';
 export { useTapGuard, isStrayTap, DOUBLE_TAP_MS } from './hooks/useTapGuard';
+
+// Headless UI behaviour (themes own the markup)
+export { useDialog, DIALOG_AUTOFOCUS, type DialogOptions, type DialogBehaviour } from './hooks/useDialog';
+export { useConfirmState, type ConfirmState } from './hooks/useConfirm';
+export { usePendingAction, type PendingAction } from './hooks/usePendingAction';
+export { useNumberField, type NumberField, type NumberFieldOptions } from './hooks/useNumberField';
+export {
+  clampNumber,
+  parseNumberInput,
+  numberInputText,
+  stepNumber,
+  PERCENT_FORMAT,
+  type NumberFormat,
+  type NumberRange,
+} from './numberField';
 export {
   createTradeDraft,
   tradeDraftReducer,
