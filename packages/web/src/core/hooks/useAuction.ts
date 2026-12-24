@@ -16,7 +16,9 @@ export interface AuctionView {
   /** My seat whose turn it is to bid, or null (watching / someone else's turn). */
   mySeat: Seat | null;
   me: Player | null;
-  /** Minimum legal bid for mySeat, else null. */
+  /** mySeat must bid or drop out now. */
+  canPass: boolean;
+  /** Minimum legal bid for mySeat, else null (also null when mySeat can't afford it). */
   minBid: number | null;
   /** Highest bid mySeat can afford. */
   maxBid: number;
@@ -56,6 +58,7 @@ export function useAuction(code: RoomCode): AuctionView | null {
       bidders: auction.activeBidders.flatMap((id) => g.player(id) ?? []),
       mySeat,
       me,
+      canPass: !!legal?.canAuctionPass,
       minBid,
       maxBid,
       quickBids,

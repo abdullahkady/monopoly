@@ -106,6 +106,55 @@ describe('auctions', () => {
     expect(player(r.state, 'p3').cash).toBe(1490);
   });
 
+  it('ends the auction when nobody left can afford to outbid', () => {
+    let g = edit(act(landOnUnowned(2), 'p1', { type: 'DECLINE_PROPERTY' }).state, (s) => {
+      player(s, 'p2').cash = 100;
+    });
+    const r = act(g, 'p1', { type: 'AUCTION_BID', amount: 100 });
+    expect(r.state.auction).toBeNull();
+    expect(r.state.properties[9]?.owner).toBe('p1');
+    expect(player(r.state, 'p1').cash).toBe(1400);
+    expect(r.events).toMatchObject([
+      { type: 'AUCTION_BID', player: 'p1', amount: 100 },
+      { type: 'AUCTION_PASSED', player: 'p2', cantAfford: true },
+      { type: 'AUCTION_WON', player: 'p1', amount: 100 },
+    ]);
+    expect(r.state.phase).toBe('post-roll');
+
+    g = edit(act(landOnUnowned(3), 'p1', { type: 'DECLINE_PROPERTY' }).state, (s) => {
+      player(s, 'p2').cash = 30;
+    });
+    g = act(g, 'p1', { type: 'AUCTION_BID', amount: 40 }).state;
+    expect(g.auction).toMatchObject({ activeBidders: ['p1', 'p3'], currentBidder: 'p3' });
+    expect(getPlayersToAct(g)).toEqual(['p3']);
+  });
+
+  it('skips bidders who cannot afford the opening bid', () => {
+    const g = edit(landOnUnowned(3), (s) => {
+      player(s, 'p1').cash = 0;
+    });
+    const r = act(g, 'p1', { type: 'DECLINE_PROPERTY' });
+    expect(r.state.auction).toMatchObject({ activeBidders: ['p2', 'p3'], currentBidder: 'p2' });
+    expect(r.events.at(-1)).toMatchObject({ type: 'AUCTION_PASSED', player: 'p1', cantAfford: true });
+  });
+
+  it('never leaves the current bidder without a legal move', () => {
+    let g = edit(act(landOnUnowned(3), 'p1', { type: 'DECLINE_PROPERTY' }).state, (s) => {
+      player(s, 'p2').cash = 60;
+      player(s, 'p3').cash = 60;
+    });
+    g = act(g, 'p1', { type: 'AUCTION_BID', amount: 59 }).state;
+    expect(getLegalActions(g, 'p2')).toMatchObject({ auctionMinBid: 60, canAuctionPass: true });
+    g = act(g, 'p2', { type: 'AUCTION_BID', amount: 60 }).state;
+    expect(g.auction).toMatchObject({ activeBidders: ['p1', 'p2'], currentBidder: 'p1', highestBid: 60 });
+    for (const id of getPlayersToAct(g)) {
+      const legal = getLegalActions(g, id);
+      expect(legal.canAuctionPass && legal.auctionMinBid !== null).toBe(true);
+    }
+    const r = act(g, 'p1', { type: 'AUCTION_PASS' });
+    expect(r.state.properties[9]?.owner).toBe('p2');
+  });
+
   it('excludes bankrupt players and blocks management during the auction', () => {
     const g = act(
       edit(landOnUnowned(), (s) => {

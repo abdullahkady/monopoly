@@ -22,6 +22,7 @@ export function startAuction(ctx: Ctx, space: SpaceIndex, reason: AuctionState['
   if (first === undefined) return;
   ctx.s.auction = { space, highestBid: 0, highestBidder: null, activeBidders: bidders, currentBidder: first, reason };
   emit(ctx, { type: 'AUCTION_STARTED', space });
+  settleAuction(ctx);
 }
 
 function auction(ctx: Ctx): AuctionState {
@@ -41,17 +42,22 @@ export function placeBid(ctx: Ctx, id: PlayerId, amount: number): void {
   a.highestBidder = id;
   emit(ctx, { type: 'AUCTION_BID', player: id, amount });
   a.currentBidder = bidderAfter(a, id);
-  checkAuctionEnd(ctx);
+  settleAuction(ctx);
 }
 
 /** Removes a bidder (by passing, or because they went bankrupt). */
 export function removeBidder(ctx: Ctx, id: PlayerId, passed: boolean): void {
   const a = ctx.s.auction;
-  if (!a) return;
+  if (!a || !a.activeBidders.includes(id)) return;
+  dropBidder(ctx, a, id, passed ? 'passed' : 'silent');
+  settleAuction(ctx);
+}
+
+function dropBidder(ctx: Ctx, a: AuctionState, id: PlayerId, how: 'passed' | 'cant-afford' | 'silent'): void {
   const idx = a.activeBidders.indexOf(id);
-  if (idx < 0) return;
   a.activeBidders.splice(idx, 1);
-  if (passed) emit(ctx, { type: 'AUCTION_PASSED', player: id });
+  if (how === 'passed') emit(ctx, { type: 'AUCTION_PASSED', player: id });
+  if (how === 'cant-afford') emit(ctx, { type: 'AUCTION_PASSED', player: id, cantAfford: true });
   if (a.highestBidder === id) {
     a.highestBid = 0;
     a.highestBidder = null;
@@ -59,16 +65,21 @@ export function removeBidder(ctx: Ctx, id: PlayerId, passed: boolean): void {
   if (a.currentBidder === id && a.activeBidders.length > 0) {
     a.currentBidder = a.activeBidders[idx % a.activeBidders.length] as PlayerId;
   }
-  checkAuctionEnd(ctx);
 }
 
-function checkAuctionEnd(ctx: Ctx): void {
-  const a = auction(ctx);
-  const remaining = a.activeBidders;
-  if (remaining.length === 0) {
-    finish(ctx, a.highestBidder);
-  } else if (remaining.length === 1 && a.highestBidder === remaining[0]) {
-    finish(ctx, a.highestBidder);
+/**
+ * Ends the auction once nobody can beat the high bid. Bidders whose cash can't cover the minimum bid drop out
+ * automatically: management is blocked during auctions, so they have no way to raise more.
+ */
+function settleAuction(ctx: Ctx): void {
+  for (let a = ctx.s.auction; a; a = ctx.s.auction) {
+    const remaining = a.activeBidders;
+    if (remaining.length === 0 || (remaining.length === 1 && a.highestBidder === remaining[0])) {
+      finish(ctx, a.highestBidder);
+      return;
+    }
+    if (a.currentBidder === a.highestBidder || getPlayer(ctx, a.currentBidder).cash > a.highestBid) return;
+    dropBidder(ctx, a, a.currentBidder, 'cant-afford');
   }
 }
 

@@ -35,7 +35,7 @@ export function useGameDialogsModel(code: RoomCode): GameDialogsModel {
 
   const auctionKey = g.game?.auction ? `${g.game.turnNumber}-${g.game.auction.space}` : null;
   const [minimized, setMinimized] = useState<string | null>(null);
-  const myBid = !!auction?.mySeat && auction.minBid !== null;
+  const myBid = !!auction?.mySeat && auction.canPass;
   const [resultsDismissed, setResultsDismissed] = useState(false);
 
   useLiveEvents(code, (e) => {
@@ -100,7 +100,7 @@ export function useAuctionSheetModel(code: RoomCode): AuctionSheetModel | null {
     a,
     band: space.kind === 'street' ? GROUP_COLORS[space.group] : '#2b2b2b',
     subtitle: `${space.name} · list price ${formatMoney(space.price)}`,
-    myTurn: !!a.mySeat && minBid !== null,
+    myTurn: !!a.mySeat && a.canPass,
     bidders: g.players
       .filter((p) => !p.bankrupt)
       .map((p) => ({ player: p, active: a.auction.activeBidders.includes(p.id), current: a.auction.currentBidder === p.id })),
@@ -110,7 +110,7 @@ export function useAuctionSheetModel(code: RoomCode): AuctionSheetModel | null {
     setCustom,
     customMin,
     customMax: Math.max(customMin, a.maxBid),
-    canBidCustom: custom <= a.maxBid && custom >= customMin,
+    canBidCustom: minBid !== null && custom <= a.maxBid && custom >= customMin,
     bidCustom: () => a.bid(custom),
   };
 }

@@ -167,7 +167,13 @@ export function formatEvent(event: GameEvent, state: NameSource | null): EventLi
     case 'AUCTION_BID':
       return line(`${n(event.player)} bid ${formatMoney(event.amount)}.`, 'auction', [event.player]);
     case 'AUCTION_PASSED':
-      return line(`${n(event.player)} dropped out of the auction.`, 'auction', [event.player]);
+      return line(
+        event.cantAfford
+          ? `${n(event.player)} can't afford to outbid and drops out of the auction.`
+          : `${n(event.player)} dropped out of the auction.`,
+        'auction',
+        [event.player],
+      );
     case 'AUCTION_WON':
       return line(
         `${n(event.player)} won ${spaceName(event.space)} for ${formatMoney(event.amount)}.`,

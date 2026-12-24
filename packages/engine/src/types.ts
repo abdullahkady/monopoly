@@ -318,7 +318,8 @@ export type GameEvent =
   | E<'LEFT_JAIL', { player: PlayerId; method: 'doubles' | 'fine' | 'card' | 'forced-fine' }>
   | E<'AUCTION_STARTED', { space: SpaceIndex }>
   | E<'AUCTION_BID', { player: PlayerId; amount: number }>
-  | E<'AUCTION_PASSED', { player: PlayerId }>
+  /** cantAfford: dropped out automatically because their cash can't beat the high bid. */
+  | E<'AUCTION_PASSED', { player: PlayerId; cantAfford?: boolean }>
   | E<'AUCTION_WON', { player: PlayerId; space: SpaceIndex; amount: number }>
   | E<'AUCTION_NO_SALE', { space: SpaceIndex }>
   | E<'HOUSE_BUILT', { player: PlayerId; space: SpaceIndex; houses: number }>
