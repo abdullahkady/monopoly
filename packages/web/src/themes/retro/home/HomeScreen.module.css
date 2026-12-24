@@ -1,0 +1,200 @@
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 14px);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+
+.edition {
+  font-family: var(--font-board);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* The box lid: cream stock, red frame, double inner rule, colour-group strip along the bottom. */
+.lid {
+  position: relative;
+  margin: 6px 0 22px;
+  border: 3px solid #1b1712;
+  border-radius: var(--radius-l);
+  background: #b81c22;
+  padding: 7px;
+  box-shadow: var(--shadow-3);
+  color: #1b1712;
+}
+
+.lidInner {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 16px 22px;
+  border: 2px solid #1b1712;
+  outline: 2px solid #fffaeb;
+  outline-offset: -7px;
+  border-radius: 4px;
+  background:
+    var(--grain),
+    radial-gradient(120% 90% at 50% 0%, #e2f1e3 0%, var(--mint) 70%);
+}
+
+.kicker {
+  margin: 0 0 10px;
+  font-family: var(--font-board);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.logoWrap {
+  margin: 0 auto;
+  width: min(100%, 420px);
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  margin: 18px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6.4vw, 40px);
+  line-height: 1.08;
+  font-weight: 700;
+  text-align: center;
+}
+
+.lead {
+  position: relative;
+  z-index: 1;
+  margin: 10px auto 0;
+  max-width: 520px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: #3b3226;
+  text-align: center;
+}
+
+.tycoon {
+  position: absolute;
+  right: -6px;
+  bottom: -10px;
+  width: 84px;
+  height: auto;
+  opacity: 0.95;
+}
+
+/* A fanned handful of banknotes tucked into the lid corner. */
+.notes {
+  position: absolute;
+  left: 4px;
+  bottom: 8px;
+}
+
+.notes > * {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform-origin: 8% 92%;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.notes > *:nth-child(1) {
+  transform: rotate(-38deg);
+}
+
+.notes > *:nth-child(2) {
+  transform: rotate(-22deg);
+}
+
+.notes > *:nth-child(3) {
+  transform: rotate(-6deg);
+}
+
+.groups {
+  display: flex;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.groups span {
+  flex: 1;
+  height: 12px;
+  border: 1.5px solid #1b1712;
+  border-radius: 2px;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.nameCard {
+  padding: 16px;
+}
+
+.footer {
+  margin-top: 28px;
+  text-align: center;
+  color: var(--text-3);
+  font-family: var(--font-board);
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .lead {
+    padding-bottom: 54px;
+  }
+}
+
+@media (min-width: 860px) {
+  .grid {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+    gap: 20px;
+  }
+  .col {
+    gap: 20px;
+  }
+  .lidInner {
+    padding: 30px 40px 36px;
+  }
+  .tycoon {
+    width: 150px;
+    right: 20px;
+    bottom: -14px;
+  }
+  .notes {
+    left: 30px;
+    bottom: 24px;
+    transform: scale(1.7);
+    transform-origin: left bottom;
+  }
+}

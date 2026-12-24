@@ -1,0 +1,80 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tokens {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+/* Pewter playing pieces laid out on felt. */
+.token {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid #1b1712;
+  background: radial-gradient(circle at 35% 30%, #f4f4f0, #b9b9b2 55%, #7b7b74);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.3),
+    2px 2px 0 #1b1712;
+  font-size: 26px;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.token > * {
+  filter: grayscale(1) contrast(1.2) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.8)) drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.4));
+}
+
+.token:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.token[data-active] {
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.3),
+    0 0 0 3px #f4dd48,
+    0 0 0 5px #1b1712;
+}
+
+.token:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.color {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-s);
+  border: 2px solid #1b1712;
+  background: var(--c);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #1b1712;
+  transition: transform 0.12s;
+}
+
+.color[data-active] {
+  box-shadow:
+    0 0 0 3px #f4dd48,
+    0 0 0 5px #1b1712;
+}
+
+.color:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}

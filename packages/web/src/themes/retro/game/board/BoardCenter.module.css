@@ -1,0 +1,188 @@
+.center {
+  grid-row: 2 / 11;
+  grid-column: 2 / 11;
+  position: relative;
+  container: center / size;
+  overflow: hidden;
+  background: var(--mint);
+}
+
+/* The title banner runs corner to corner, rising to the right. */
+.logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 66%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  pointer-events: none;
+}
+
+/* Card spaces: a dashed printed outline with the deck lying on it, parallel to the banner. */
+.deckSpot {
+  position: absolute;
+  width: 31%;
+  aspect-ratio: 1.58;
+  padding: 1.6%;
+  display: grid;
+  place-items: center;
+  border: max(1px, 0.32cqw) dashed rgba(17, 17, 17, 0.55);
+  border-radius: 1.2cqw;
+  background: transparent;
+  cursor: pointer;
+  translate: -50% -50%;
+}
+
+.deckSpot[data-deck='communityChest'] {
+  left: 28.5%;
+  top: 28.5%;
+  rotate: 135deg;
+}
+
+.deckSpot[data-deck='chance'] {
+  left: 71.5%;
+  top: 71.5%;
+  rotate: -45deg;
+}
+
+.deckSpot:disabled {
+  cursor: default;
+}
+
+.deckSpot:focus-visible {
+  outline: 0.5cqw solid var(--chest-blue);
+  outline-offset: 0.4cqw;
+}
+
+.deckStack {
+  display: block;
+  transition: transform 0.15s;
+}
+
+@media (hover: hover) {
+  .deckSpot:not(:disabled):hover .deckStack {
+    transform: translate(-0.4cqw, -0.6cqw);
+  }
+}
+
+.deckCard {
+  font-size: calc(31cqw * 0.86 / 16);
+  box-shadow:
+    0.08em 0.08em 0 #fffaeb,
+    0.16em 0.16em 0 #1b1712,
+    0.24em 0.24em 0 #fffaeb,
+    0.32em 0.32em 0 #1b1712,
+    0.4em 0.4em 0 #fffaeb,
+    0.48em 0.48em 0 #1b1712,
+    0.6em 0.7em 0.6em rgba(0, 0, 0, 0.25);
+}
+
+/* Turn slip: a scrap of paper lying in the top-right of the centre. */
+.slip {
+  position: absolute;
+  right: 3%;
+  top: 3%;
+  width: 33%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding: 0.55em 0.65em;
+  background: #fffaeb;
+  border: max(1px, 0.2cqw) solid #1b1712;
+  box-shadow: 0.25em 0.25em 0 rgba(17, 17, 17, 0.85);
+  rotate: 2deg;
+  color: #1b1712;
+  font-size: clamp(7px, 2.05cqw, 13px);
+  z-index: 1;
+}
+
+.turn {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.turnText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+  font-family: var(--font-board);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.turnText strong {
+  font-weight: 900;
+  font-size: 1.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.turnText span {
+  font-size: 0.82em;
+  font-weight: 700;
+  color: #6b5d45;
+}
+
+.latest {
+  display: block;
+  padding-top: 0.4em;
+  border-top: 1px dashed rgba(17, 17, 17, 0.4);
+  font-family: var(--font-serif);
+  font-size: 0.95em;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+/* Dice tray in the bottom-left of the centre. */
+.diceZone {
+  position: absolute;
+  left: 3%;
+  bottom: 3%;
+  width: 33%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6cqw;
+  z-index: 1;
+}
+
+.bank {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.25em 0.6em;
+  border-radius: 1em;
+  background: rgba(255, 250, 235, 0.75);
+  border: 1px solid rgba(17, 17, 17, 0.35);
+  color: #1b1712;
+  font-family: var(--font-board);
+  font-weight: 800;
+  font-size: clamp(7px, 1.9cqw, 12px);
+  white-space: nowrap;
+}
+
+.bankHouse {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.bankHotel {
+  width: 1.6em;
+  height: 1em;
+  margin-left: 0.35em;
+}
+
+.pot {
+  color: #b3141b;
+}
+
+@container center (max-width: 380px) {
+  .latest {
+    display: none;
+  }
+  .slip {
+    padding: 0.4em 0.5em;
+  }
+}

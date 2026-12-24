@@ -1,0 +1,94 @@
+/* The banker's ledger: ruled paper with a red margin line. */
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background:
+    linear-gradient(90deg, transparent 0 38px, rgba(210, 35, 42, 0.45) 38px 39.5px, transparent 39.5px),
+    var(--card);
+  color: #1b1712;
+  box-shadow: 2px 2px 0 var(--border-strong);
+}
+
+.line {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 10px 6px 8px;
+  border-bottom: 1px solid rgba(42, 111, 181, 0.18);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.line:last-child {
+  border-bottom: 0;
+}
+
+.line::before {
+  content: '';
+  position: absolute;
+  left: 44px;
+  top: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #1b1712;
+  background: var(--c);
+}
+
+.line[data-turn] {
+  margin-top: 6px;
+  border-top: 2px solid #1b1712;
+  background: rgba(239, 228, 198, 0.6);
+  font-family: var(--font-board);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.line[data-turn]:first-child {
+  margin-top: -6px;
+  border-top: 0;
+}
+
+.line[data-tone='positive'] .text {
+  color: #1d7a45;
+}
+
+.line[data-tone='negative'] .text {
+  color: #b3141b;
+}
+
+.line[data-tone='highlight'] {
+  background: rgba(244, 221, 72, 0.35);
+  font-weight: 700;
+}
+
+.icon {
+  flex: none;
+  width: 22px;
+  text-align: center;
+  font-size: 13px;
+  filter: grayscale(0.6) sepia(0.3);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding-left: 14px;
+}
+
+.turnNo {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #85765e;
+  font-variant-numeric: tabular-nums;
+}

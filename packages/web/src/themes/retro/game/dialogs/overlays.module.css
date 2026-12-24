@@ -1,0 +1,375 @@
+.kicker {
+  margin: 0;
+  font-family: var(--font-board);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  overflow-y: auto;
+  background:
+    var(--grain),
+    radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c, var(--bg)) 30%, var(--bg)) 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.fullscreen[data-tone='pause'] {
+  background: rgba(30, 18, 5, 0.55);
+}
+
+.fullscreen[data-tone='celebrate'] {
+  background:
+    var(--grain),
+    repeating-conic-gradient(from 0deg at 50% 30%, rgba(244, 221, 72, 0.22) 0 10deg, transparent 10deg 20deg),
+    var(--bg);
+  overflow-x: hidden;
+}
+
+/* Hot-seat handoff: a "pass the dice" placard. */
+
+.handoff {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, 100%);
+  padding: 28px 22px 24px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--grain), var(--surface);
+  box-shadow: var(--shadow-3);
+  text-align: center;
+}
+
+.handoffName {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 9vw, 54px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--c);
+  text-decoration-thickness: 6px;
+  text-underline-offset: 8px;
+}
+
+/* Pause: a "Closed — back soon" sign hung on the board. */
+
+.pauseCard {
+  position: relative;
+  width: min(470px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 20px 22px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--grain), var(--surface);
+  box-shadow: var(--shadow-3);
+  text-align: center;
+}
+
+.pauseCard::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 90px;
+  height: 18px;
+  translate: -50% 0;
+  background: repeating-linear-gradient(-45deg, #f4dd48 0 10px, #1b1712 10px 20px);
+  border: 2px solid #1b1712;
+}
+
+.pauseIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid #1b1712;
+  background: var(--red);
+  color: #fffaeb;
+  box-shadow: 2px 2px 0 #1b1712;
+}
+
+.pauseTitle {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.pauseReason {
+  margin: 0;
+  color: var(--text-2);
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.pauseHint {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--text-3);
+}
+
+.seatFixes {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seatFix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px;
+  border: 2px dashed var(--text-3);
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  text-align: left;
+}
+
+.seatFixName {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.seatFixName strong {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.seatFixActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.assignSelect {
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--radius-s);
+  border: 2px solid var(--border-strong);
+  background: var(--card);
+  color: #1b1712;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pauseActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Card reveal: the card is turned over from the deck. */
+
+.cardLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(20 10 0 / 0.45);
+  cursor: pointer;
+}
+
+.cardStage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  perspective: 1400px;
+}
+
+.flipper {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+.cardFace {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cardBackFace {
+  transform: rotateY(180deg);
+}
+
+.bigCard {
+  font-size: min(24px, calc((100vw - 48px) / 16));
+  box-shadow:
+    0 0.1em 0 rgba(0, 0, 0, 0.3),
+    0 1.4em 3em rgba(0, 0, 0, 0.45);
+}
+
+.cardHint {
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: rgba(255, 250, 235, 0.92);
+  color: #1b1712;
+  font-family: var(--font-board);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Game over */
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti > span {
+  position: absolute;
+  top: 0;
+}
+
+.resultCard {
+  position: relative;
+  width: min(480px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 26px 20px 20px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--grain), var(--surface);
+  box-shadow: var(--shadow-3);
+}
+
+.winner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.ribbon {
+  margin: 4px 0 0;
+  padding: 4px 18px;
+  background: var(--red);
+  color: #fffaeb;
+  border: 2px solid #1b1712;
+  font-family: var(--font-board);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  padding-inline: 26px;
+}
+
+.winnerName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 8vw, 44px);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+}
+
+.endReason {
+  margin: 0;
+  color: var(--text-2);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+}
+
+.standings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--card);
+  color: #1b1712;
+  overflow: hidden;
+}
+
+.standing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px dashed #c9bd9f;
+}
+
+.standing:first-child {
+  border-top: 0;
+  background: rgba(244, 221, 72, 0.45);
+}
+
+.standing[data-out] {
+  opacity: 0.6;
+}
+
+.rank {
+  width: 36px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #85765e;
+}
+
+.standingName {
+  flex: 1;
+  font-weight: 700;
+}
+
+.standingWorth {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultActions {
+  display: flex;
+  gap: 10px;
+}
+
+.resultActions > * {
+  flex: 1;
+}

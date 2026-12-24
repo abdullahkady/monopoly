@@ -1,12 +1,15 @@
-// Placeholder until the retro theme exists: reuses the modern screens.
 import type { ThemeDefinition } from '../../core';
-import modern from '../modern';
+import { GameScreen } from './game/GameScreen';
+import { HomeScreen } from './home/HomeScreen';
+import { LobbyScreen } from './lobby/LobbyScreen';
 
 const retro: ThemeDefinition = {
-  ...modern,
   id: 'retro',
   name: 'Retro',
-  description: 'The classic boxed-game look (coming soon — currently the modern theme).',
+  description: 'The classic boxed-game look: mint board, title deeds, paper money.',
+  HomeScreen,
+  LobbyScreen,
+  GameScreen,
 };
 
 export default retro;

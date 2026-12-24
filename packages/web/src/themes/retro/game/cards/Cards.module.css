@@ -1,0 +1,135 @@
+/* Landscape playing cards, sized by font-size (1em ≈ 1/16 of the card width). */
+.card {
+  position: relative;
+  display: block;
+  width: 16em;
+  aspect-ratio: 1.58;
+  padding: 0.45em;
+  border-radius: 0.6em;
+  border: 0.1em solid #1b1712;
+  background: var(--deck);
+  color: #1b1712;
+  font-family: var(--font-board);
+  box-shadow: 0 0.15em 0.4em rgba(0, 0, 0, 0.25);
+}
+
+.card[data-deck='chance'] {
+  --deck: #f58a1f;
+  --deck-ink: #7a3a00;
+}
+
+.card[data-deck='communityChest'] {
+  --deck: #f4dd48;
+  --deck-ink: #6d5d00;
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 0.12em solid #1b1712;
+  border-radius: 0.35em;
+  overflow: hidden;
+}
+
+/* Backs */
+.back .frame {
+  flex-direction: row;
+  gap: 0.4em;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 0.5em, color-mix(in srgb, var(--deck-ink) 12%, transparent) 0.5em 0.62em),
+    var(--deck);
+}
+
+.backTitle {
+  padding: 0.15em 0.4em;
+  background: #fffaeb;
+  border: 0.1em solid #1b1712;
+  font-weight: 900;
+  font-size: 1.35em;
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.backTitle[data-two-line] {
+  font-size: 1.05em;
+}
+
+.backMark {
+  width: 2.6em;
+  height: auto;
+}
+
+.backChest {
+  width: 4.6em;
+  height: auto;
+}
+
+/* Fronts */
+.front .frame {
+  justify-content: flex-start;
+  gap: 0.2em;
+  padding: 0.4em 0.9em 0.45em;
+  background: color-mix(in srgb, var(--deck) 35%, #fffaeb);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  width: 100%;
+  padding-bottom: 0.25em;
+  border-bottom: 0.14em double #1b1712;
+}
+
+.headTitle {
+  font-weight: 900;
+  font-size: 1.02em;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.headMark {
+  flex: none;
+  width: 0.9em;
+  height: auto;
+}
+
+.headChest {
+  flex: none;
+  width: 1.6em;
+  height: auto;
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  font-family: var(--font-serif);
+  font-size: 0.98em;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.66em;
+  font-weight: 800;
+  opacity: 0.85;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

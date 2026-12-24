@@ -1,0 +1,91 @@
+/* Phones / portrait: header, square board, scrolling panel, action bar pinned at the bottom. */
+.layout {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+.boardArea {
+  flex: none;
+  height: min(calc(100vw - 8px - var(--safe-left) - var(--safe-right)), calc(100dvh - 330px - var(--safe-top) - var(--safe-bottom)));
+  min-height: 250px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+}
+
+.boardBox {
+  width: min(100cqw, 100cqh);
+}
+
+.side {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.actions {
+  order: 3;
+  flex: none;
+}
+
+.tabs {
+  flex: none;
+  padding: 8px 10px 6px;
+}
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 10px 10px;
+}
+
+@media (min-width: 640px) {
+  .tabs,
+  .panel {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Wide landscape: board on the left, side panel on the right. */
+@media (min-width: 960px) and (min-aspect-ratio: 1/1) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(350px, 29vw, 430px);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'header header'
+      'board side';
+  }
+  .layout > header {
+    grid-area: header;
+  }
+  .boardArea {
+    grid-area: board;
+    height: auto;
+    min-height: 0;
+    padding: 8px 12px 20px 20px;
+  }
+  .side {
+    grid-area: side;
+    padding: 8px 20px 20px 4px;
+    gap: 12px;
+  }
+  .actions {
+    order: 0;
+  }
+  .tabs {
+    padding: 0;
+  }
+  .panel {
+    padding: 0 2px 0 0;
+  }
+}

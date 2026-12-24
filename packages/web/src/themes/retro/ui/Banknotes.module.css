@@ -1,0 +1,179 @@
+/* Play money: tinted paper, an inner printed frame, the value in a central oval. */
+.note {
+  --paper: #fbfbf4;
+  --print: #6f6f66;
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 4.2em;
+  height: 2em;
+  padding: 0 0.22em;
+  font-size: 10px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 0.25em, color-mix(in srgb, var(--print) 9%, transparent) 0.25em 0.3em),
+    var(--paper);
+  border: 1px solid color-mix(in srgb, var(--print) 70%, black);
+  border-radius: 0.12em;
+  box-shadow:
+    inset 0 0 0 0.14em var(--paper),
+    inset 0 0 0 0.22em color-mix(in srgb, var(--print) 55%, transparent),
+    0.06em 0.1em 0.14em rgba(0, 0, 0, 0.25);
+  color: color-mix(in srgb, var(--print) 85%, black);
+  font-family: var(--font-serif);
+  font-weight: 800;
+  line-height: 1;
+  user-select: none;
+}
+
+.note[data-note='500'] {
+  --paper: #f7b267;
+  --print: #9a4d0b;
+}
+.note[data-note='100'] {
+  --paper: #efe1bd;
+  --print: #7d6a3f;
+}
+.note[data-note='50'] {
+  --paper: #a9cfee;
+  --print: #2c5d8a;
+}
+.note[data-note='20'] {
+  --paper: #b4dda6;
+  --print: #3c7a2f;
+}
+.note[data-note='10'] {
+  --paper: #f8ee8e;
+  --print: #8a7b12;
+}
+.note[data-note='5'] {
+  --paper: #f7c2cf;
+  --print: #a33d5b;
+}
+.note[data-note='1'] {
+  --paper: #fcfcf6;
+  --print: #707068;
+}
+
+.corner {
+  font-size: 0.55em;
+  align-self: flex-start;
+  margin-top: 0.45em;
+}
+
+.corner:last-child {
+  align-self: flex-end;
+  margin-top: 0;
+  margin-bottom: 0.45em;
+}
+
+.value {
+  display: grid;
+  place-items: center;
+  min-width: 1.9em;
+  height: 1.25em;
+  padding: 0 0.2em;
+  border-radius: 50%;
+  border: 0.06em solid currentColor;
+  background: color-mix(in srgb, var(--paper) 70%, white);
+  font-size: 0.92em;
+}
+
+.xs {
+  font-size: 5.5px;
+}
+.xs .corner {
+  display: none;
+}
+.xs {
+  justify-content: center;
+}
+.xs .value {
+  font-size: 1.15em;
+  border: 0;
+  background: transparent;
+}
+
+.sm {
+  font-size: 8px;
+}
+
+.md {
+  font-size: 11px;
+}
+
+.lg {
+  font-size: 18px;
+}
+
+/* Fan: bills spread like a hand of cards. */
+.fan {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 38px;
+  height: 24px;
+  flex: none;
+}
+
+.fanned {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  margin-left: -2.1em;
+  transform-origin: 50% 160%;
+  transform: rotate(var(--r));
+  z-index: var(--i);
+}
+
+.empty {
+  width: 22px;
+  height: 11px;
+  border: 1px dashed var(--text-3);
+  border-radius: 2px;
+  margin-bottom: 4px;
+}
+
+/* Tray */
+.tray {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.trayItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trayStack {
+  position: relative;
+  display: inline-block;
+  width: calc(4.2 * 8px + 9px);
+  height: calc(2 * 8px + 9px);
+}
+
+.stacked {
+  position: absolute;
+  left: calc(var(--i) * 3px);
+  top: calc(var(--i) * 3px);
+}
+
+.trayCount {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.trayEmpty {
+  margin: 0;
+  color: var(--text-3);
+  font-style: italic;
+}

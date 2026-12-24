@@ -1,0 +1,454 @@
+.kicker {
+  display: block;
+  font-family: var(--font-board);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.muted {
+  color: var(--text-3);
+  font-style: italic;
+}
+
+.lead {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+/* Property actions */
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.actionsCompact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Space sheet */
+
+.status {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 2px dashed var(--text-3);
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.statusValue {
+  margin-left: auto;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.spaceInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.spaceArt {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  padding: 14px;
+  border: 2px solid #111;
+  background: var(--mint);
+  box-shadow: 3px 3px 0 #111;
+}
+
+.spaceArtImg {
+  width: 100%;
+  height: 100%;
+}
+
+.spaceInfo p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.pot {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.herePlayer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Manage sheet */
+
+.manageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(42, 111, 181, 0.12) 22px 23px),
+    var(--card);
+  color: #1b1712;
+}
+
+.manageHead .kicker {
+  color: #85765e;
+}
+
+.bigMoney {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.tray {
+  flex: 1 0 100%;
+}
+
+.bankStock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 12px;
+  color: #85765e;
+}
+
+.bankStock strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  color: #1b1712;
+}
+
+.bankStock svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bankStock svg[data-hotel] {
+  width: 24px;
+}
+
+.debtNote {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-m);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Each colour group is a little fan of deeds. */
+.group {
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--card);
+  color: #1b1712;
+  overflow: hidden;
+  box-shadow: 2px 2px 0 var(--border-strong);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 2px solid #1b1712;
+  background: var(--g);
+  color: #111;
+  font-family: var(--font-board);
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.groupHead[data-dark] {
+  color: #fff;
+}
+
+.groupSwatch {
+  display: none;
+}
+
+.groupCount {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: #fffaeb;
+  color: #1b1712;
+  font-variant-numeric: tabular-nums;
+}
+
+.propRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-top: 1px dashed #c9bd9f;
+}
+
+.propRow:first-of-type {
+  border-top: 0;
+}
+
+.propRow[data-mortgaged] {
+  background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(196, 22, 28, 0.08) 8px 10px);
+}
+
+.propName {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #1b1712;
+  text-align: left;
+  cursor: pointer;
+}
+
+.propName:hover {
+  text-decoration: underline;
+}
+
+.propMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  color: #85765e;
+}
+
+.propMeta svg {
+  width: 14px;
+  height: 14px;
+}
+
+.propMeta svg[data-hotel] {
+  width: 22px;
+}
+
+/* Auction: the auctioneer's podium */
+
+.auction {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auctionCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 2px solid #111;
+  outline: 6px solid #fffefa;
+  outline-offset: 0;
+  box-shadow: 0 0 0 7.5px #111;
+  margin: 8px 8px 0;
+  font-family: var(--font-board);
+  font-size: 19px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.auctionCard .kicker {
+  color: inherit;
+  opacity: 0.8;
+  letter-spacing: 0.22em;
+  font-size: 10px;
+}
+
+.auctionCard strong {
+  font-weight: 900;
+}
+
+.bidBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0 6px;
+}
+
+.bid {
+  font-family: var(--font-display);
+  font-size: 50px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.gavel {
+  width: 34px;
+  height: 34px;
+}
+
+.bidder {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.bidders {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+}
+
+.bidderChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  transition: opacity 0.2s;
+}
+
+.bidderChip[data-out] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.bidderChip[data-current] {
+  color: var(--text);
+}
+
+.bidControls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.turnLine {
+  margin: 0;
+  font-family: var(--font-board);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.quickBids {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 8px;
+}
+
+.customBid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.waitLine {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--text-2);
+}
+
+/* Mortgage decision */
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* Menu */
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.menuSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menuTitle {
+  margin: 0;
+  font-family: var(--font-board);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}

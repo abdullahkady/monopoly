@@ -1,0 +1,75 @@
+.stack {
+  position: fixed;
+  top: calc(var(--safe-top) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(440px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+/* A telegram slip. */
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 6px 9px 12px;
+  border: 2px solid #1b1712;
+  border-left-width: 8px;
+  border-radius: var(--radius-m);
+  background: #fffaeb;
+  color: #1b1712;
+  box-shadow: 3px 3px 0 #1b1712;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.toast[data-level='info'] {
+  border-left-color: var(--chest-blue);
+}
+
+.toast[data-level='warn'],
+.toast[data-level='error'] {
+  border-left-color: var(--red);
+}
+
+.toast[data-level='warn'] svg:first-child,
+.toast[data-level='error'] svg:first-child {
+  color: var(--red);
+}
+
+.toast[data-level='success'] {
+  border-left-color: #1d7a45;
+}
+
+.toast[data-level='success'] svg:first-child {
+  color: #1d7a45;
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.close:hover {
+  opacity: 1;
+}

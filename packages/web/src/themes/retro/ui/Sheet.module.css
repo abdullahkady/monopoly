@@ -1,0 +1,125 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-family: var(--font);
+  color: var(--text);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+}
+
+/* A sheet of the game box: cream card stock with an ink border and a red title rule. */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - var(--safe-top) - 20px);
+  background: var(--grain), var(--surface);
+  border: 2px solid var(--border-strong);
+  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: 0 -10px 40px rgba(30, 15, 0, 0.35);
+  outline: none;
+  padding-bottom: var(--safe-bottom);
+}
+
+.grabber {
+  width: 44px;
+  height: 5px;
+  margin: 8px auto 0;
+  border-radius: 3px;
+  background: var(--text-3);
+  flex: none;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 4px 16px 0 18px;
+  padding: 4px 0 8px;
+  border-bottom: 3px double var(--text);
+  flex: none;
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 18px 16px;
+}
+
+.footer {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  padding: 12px 18px 14px;
+  border-top: 2px solid var(--border-strong);
+  background: var(--surface-2);
+}
+
+.footer > * {
+  flex: 1;
+}
+
+@media (min-width: 720px) {
+  .layer {
+    align-items: center;
+    padding: 24px;
+  }
+  .panel {
+    border-bottom: 2px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    max-height: min(88dvh, 880px);
+    padding-bottom: 0;
+    box-shadow: var(--shadow-3);
+  }
+  .grabber {
+    display: none;
+  }
+  .header {
+    padding-top: 12px;
+  }
+  .footer {
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  }
+  .sm {
+    max-width: 430px;
+  }
+  .md {
+    max-width: 560px;
+  }
+  .lg {
+    max-width: 780px;
+  }
+}

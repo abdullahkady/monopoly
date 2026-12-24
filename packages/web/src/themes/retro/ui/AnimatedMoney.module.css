@@ -1,0 +1,30 @@
+.wrap {
+  position: relative;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-family: var(--font-board);
+  font-size: 0.72em;
+  font-weight: 900;
+  color: var(--danger);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.delta[data-positive] {
+  color: var(--green);
+}
+
+.flyer {
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  margin-top: -9px;
+  pointer-events: none;
+  z-index: 3;
+}

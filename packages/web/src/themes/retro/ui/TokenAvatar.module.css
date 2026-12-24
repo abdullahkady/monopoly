@@ -1,0 +1,43 @@
+/* Pewter coin: brushed-metal gradient, bevelled rim, embossed grayscale token, player-colour edge. */
+.avatar {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95) 0 8%, transparent 30%),
+    radial-gradient(circle at 50% 50%, #d9dcdf 0%, #aeb3b8 55%, #7d8389 100%);
+  box-shadow:
+    inset 0 0 0 max(1.5px, 0.05em) rgba(255, 255, 255, 0.7),
+    inset 0 -0.1em 0.16em rgba(0, 0, 0, 0.35),
+    0 0 0 max(2px, 0.08em) var(--c),
+    0 0 0 max(3px, 0.12em) #1b1712,
+    0.06em 0.08em 0.12em rgba(0, 0, 0, 0.35);
+  line-height: 1;
+  user-select: none;
+  transition:
+    box-shadow 0.2s,
+    opacity 0.2s,
+    filter 0.2s;
+}
+
+.glyph {
+  filter: grayscale(1) contrast(1.35) brightness(0.95) drop-shadow(0 0.04em 0 rgba(255, 255, 255, 0.8))
+    drop-shadow(0 -0.03em 0 rgba(0, 0, 0, 0.45));
+  transform: translateY(0.02em);
+}
+
+.avatar[data-ring] {
+  box-shadow:
+    inset 0 0 0 max(1.5px, 0.05em) rgba(255, 255, 255, 0.7),
+    inset 0 -0.1em 0.16em rgba(0, 0, 0, 0.35),
+    0 0 0 max(3px, 0.12em) var(--c),
+    0 0 0 max(4.5px, 0.17em) #1b1712,
+    0 0 0 max(7px, 0.26em) #f4dd48;
+}
+
+.avatar[data-dimmed] {
+  filter: grayscale(1);
+  opacity: 0.45;
+}

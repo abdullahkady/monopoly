@@ -1,0 +1,28 @@
+.logo {
+  display: block;
+  flex: none;
+  overflow: visible;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
+}
+
+.fluid {
+  width: 100%;
+  height: auto;
+}
+
+.word {
+  font-family: 'Futura', 'Avenir Next Condensed', 'Arial Narrow', 'Roboto Condensed', 'Century Gothic', 'Arial Black', sans-serif;
+  font-weight: 900;
+  font-stretch: condensed;
+  font-size: 52px;
+  letter-spacing: 1px;
+  fill: #fffaeb;
+  stroke: #1b1712;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+.tilt {
+  transform: rotate(-4deg);
+}

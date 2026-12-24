@@ -1,0 +1,224 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Each player is a banker's ledger card: cream stock, ink edge, a colour tab on the left. */
+.card {
+  position: relative;
+  border-radius: var(--radius-m);
+  background: var(--card);
+  color: #1b1712;
+  border: 2px solid var(--border-strong);
+  box-shadow: 2px 2px 0 var(--border-strong);
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--c);
+  border-right: 1.5px solid #1b1712;
+}
+
+.card[data-current] {
+  box-shadow:
+    0 0 0 3px #f4dd48,
+    4px 4px 0 3px var(--border-strong);
+}
+
+.card[data-bankrupt] {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+.head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 6px 18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.badges > span {
+  color: #4d4233;
+}
+
+.badges > span[data-tone='accent'] {
+  color: #fffaeb;
+}
+
+.badges > span[data-tone='warn'] {
+  color: #1b1712;
+}
+
+.badges > span[data-tone='info'] {
+  color: #2a6fb5;
+}
+
+.badges > span[data-tone='danger'] {
+  color: #b3141b;
+}
+
+.money {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moneyText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.cash {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.worth {
+  font-size: 11px;
+  font-weight: 600;
+  color: #85765e;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Property strip: one tiny deed per space of each group. */
+.strip {
+  display: flex;
+  gap: 5px;
+  padding: 2px 12px 10px 18px;
+}
+
+.group {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+}
+
+.pip {
+  flex: 1;
+  height: 9px;
+  border-radius: 1px;
+  border: 1px solid rgba(27, 23, 18, 0.25);
+  background: transparent;
+}
+
+.pip[data-owned] {
+  border-color: #1b1712;
+}
+
+.pip[data-mortgaged] {
+  opacity: 0.4;
+  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.6) 0 1px, transparent 1px 3px) !important;
+}
+
+.details {
+  overflow: hidden;
+}
+
+.detailsInner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 12px 12px 18px;
+  border-top: 1px dashed #c9bd9f;
+  padding-top: 10px;
+}
+
+.detailGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.prop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 8px 3px;
+  border-radius: 2px;
+  border: 1.5px solid #1b1712;
+  background: linear-gradient(var(--g) 0 6px, #1b1712 6px 7.5px, #fffefa 7.5px);
+  color: #1b1712;
+  font-family: var(--font-board);
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.prop[data-mortgaged] {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.houses {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.houses svg {
+  width: 11px;
+  height: 11px;
+}
+
+.houses svg[data-hotel] {
+  width: 18px;
+}
+
+.mTag {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 0 4px;
+  border: 1.5px solid #c4161c;
+  border-radius: 3px;
+  color: #c4161c;
+}
+
+.none {
+  margin: 0;
+  color: #85765e;
+  font-style: italic;
+  font-size: 13.5px;
+}

@@ -1,0 +1,249 @@
+/* The player's tray at the edge of the table. */
+.bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px calc(var(--safe-bottom) + 12px);
+  background: var(--grain), var(--surface);
+  border-top: 2px solid var(--border-strong);
+  box-shadow: 0 -8px 20px rgba(40, 20, 0, 0.12);
+}
+
+.bar[data-my-turn]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--c) 0 18px, #1b1712 18px 20px);
+  border-top: 2px solid #1b1712;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subtitle {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+/* Sand-timer style countdown. */
+.timer {
+  flex: none;
+  min-width: 46px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-s);
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border-strong);
+  background: var(--card);
+  color: #1b1712;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer[data-low] {
+  background: var(--red);
+  color: #fff;
+  animation: beat 1s ease-in-out infinite;
+}
+
+@keyframes beat {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.row > button {
+  padding-left: 10px;
+  padding-right: 10px;
+  white-space: normal;
+  text-align: center;
+}
+
+.secondary {
+  display: flex;
+  gap: 10px;
+}
+
+.secondary > * {
+  flex: 1;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-2);
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+}
+
+/* Debt: a red "Notice of payment due" slip. */
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--card);
+  color: #1b1712;
+  font-size: 13.5px;
+}
+
+.notice strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.notice[data-tone='danger'] {
+  border-color: #b3141b;
+  border-left-width: 8px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 21px, rgba(179, 20, 27, 0.1) 21px 22px),
+    #fff6ee;
+}
+
+.notice[data-tone='danger'] strong {
+  color: #b3141b;
+}
+
+/* "For sale" placard linking to the deed. */
+.offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px dashed var(--text-3);
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.offerDeed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.offerSwatch {
+  flex: none;
+  width: 22px;
+  height: 28px;
+  border: 1.5px solid #1b1712;
+  border-radius: 2px;
+  background: linear-gradient(var(--g) 0 9px, #1b1712 9px 10.5px, #fffefa 10.5px);
+}
+
+.offerLink {
+  flex: none;
+  color: var(--accent);
+  font-family: var(--font-board);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #1b1712;
+  background: #1f9d55;
+  margin-left: 2px;
+}
+
+.switcher select {
+  height: 34px;
+  max-width: 140px;
+  padding: 0 8px;
+  border-radius: var(--radius-s);
+  border: 2px solid var(--border-strong);
+  background: var(--card);
+  color: #1b1712;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (min-width: 960px) and (min-aspect-ratio: 1/1) {
+  .bar {
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-2);
+    padding: 14px 16px;
+  }
+  .bar[data-my-turn]::before {
+    top: 0;
+    border-top: 0;
+    border-bottom: 2px solid #1b1712;
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+  }
+  .bar[data-my-turn] {
+    padding-top: 20px;
+  }
+}

@@ -1,0 +1,279 @@
+.partners {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.partner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  border: 2px solid var(--border-strong);
+  background: var(--card);
+  color: #1b1712;
+  box-shadow: 2px 2px 0 var(--border-strong);
+  cursor: pointer;
+  text-align: left;
+}
+
+.partner:hover {
+  background: #fff3cf;
+}
+
+.partner:active {
+  translate: 2px 2px;
+  box-shadow: none;
+}
+
+.partnerName {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.partnerCash {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #4d4233;
+}
+
+.columns {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid var(--border-strong);
+  border-top: 8px solid var(--c);
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+}
+
+.sideHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-board);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sideCash {
+  margin-left: 8px;
+  font-family: var(--font);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Property chips are tiny title deeds: colour header strip on a white card. */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 10px 10px 4px;
+  border-radius: 3px;
+  border: 1.5px solid #1b1712;
+  background: linear-gradient(var(--g) 0 7px, #1b1712 7px 8.5px, #fffefa 8.5px);
+  color: #1b1712;
+  font-family: var(--font-board);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: default;
+  box-shadow: 1.5px 1.5px 0 #1b1712;
+}
+
+button.chip {
+  cursor: pointer;
+}
+
+.chip[data-selected] {
+  outline: 3px solid var(--red);
+  outline-offset: 1px;
+  translate: 0 -2px;
+  box-shadow: 2px 4px 0 #1b1712;
+}
+
+.chip[data-selected]::after {
+  content: '✓';
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid #1b1712;
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+}
+
+.chip[data-mortgaged] {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 6px, rgba(196, 22, 28, 0.1) 6px 8px),
+    linear-gradient(var(--g) 0 7px, #1b1712 7px 8.5px, #fffefa 8.5px);
+}
+
+.mTag {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 0 4px;
+  border: 1.5px solid #c4161c;
+  border-radius: 3px;
+  color: #c4161c;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.footnote {
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text-3);
+}
+
+.nothing {
+  color: var(--text-3);
+  font-size: 13.5px;
+  font-style: italic;
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reviewSide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 2px dashed var(--text-3);
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+}
+
+.reviewLabel {
+  font-family: var(--font-board);
+  font-size: 11.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+
+.summarySide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cashChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 3px;
+  border: 1.5px solid #1b1712;
+  background: #fffaeb;
+  color: #1b1712;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: 1.5px 1.5px 0 #1b1712;
+}
+
+.swap {
+  align-self: center;
+  font-size: 22px;
+  color: var(--text-3);
+}
+
+.error {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.tradeList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* A trade offer on letterhead. */
+.tradeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-l);
+  background: var(--grain), var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.tradeHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 3px double var(--text);
+  font-size: 14.5px;
+}
+
+.tradeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tradeActions > * {
+  flex: 1;
+}
