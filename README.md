@@ -35,3 +35,16 @@ NODE_ENV=production npm start
 | `WEB_DIST`    | auto                         | Built web app; defaults to `../public` next to the server bundle, then `packages/web/dist` |
 | `CORS_ORIGIN` | (none)                       | Comma-separated extra origins allowed to call the API cross-origin (`*` = any). Localhost is allowed outside production. |
 | `LOG_LEVEL`   | `info`                       | `debug`, `info`, `warn`, `error` or `silent`                   |
+
+## Testing
+
+```sh
+npm test            # unit tests: engine (incl. bot-vs-bot simulation), server, web core
+npm run typecheck
+npm run test:e2e    # Playwright: multi-device flows against a production build (desktop + phone)
+E2E_THEME=retro npx playwright test --project=desktop    # same flows in the retro theme
+npx playwright test -c e2e/visual/playwright.visual.config.ts   # visual regression of both themes
+```
+
+`SIM_FULL=1 npm test -w @monopoly/engine` runs the full 600-game simulation. The dev-only route
+`/dev/board?s=<scenario>` (Vite dev server) renders any game scenario without a server.
