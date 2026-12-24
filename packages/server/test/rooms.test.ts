@@ -211,6 +211,38 @@ describe('rooms', () => {
     expect(await a.act(code, p2, { type: 'ROLL_DICE' })).toEqual({ ok: true });
   });
 
+  it('lets only the host or the adder edit or remove a bot seat', async () => {
+    const host = await connect();
+    const guest = await connect();
+    const other = await connect();
+    const code = await host.createRoom();
+    await guest.call('room:join', { code, displayName: 'Guest' });
+    await other.call('room:join', { code, displayName: 'Other' });
+    const { playerId: hostBot } = await host.addSeat(code, 'Host bot', 'car', '#e53935', true);
+    const { playerId: guestBot } = await guest.addSeat(code, 'Guest bot', 'dog', '#1e88e5', true);
+    const { playerId: guestBot2 } = await guest.addSeat(code, 'Guest bot 2', 'hat', '#43a047', true);
+    const s = await host.waitFor(code, (x) => x.seats.length === 3);
+    expect(s.seats.find((x) => x.playerId === hostBot)?.originalClientId).toBe(host.id);
+    expect(s.seats.find((x) => x.playerId === guestBot)?.originalClientId).toBe(guest.id);
+
+    // Guest cannot touch the host's bot.
+    expect((await guest.raw('seat:remove', { code, playerId: hostBot })).ok).toBe(false);
+    expect((await guest.raw('seat:update', { code, playerId: hostBot, name: 'Mine now' })).ok).toBe(false);
+    // A third member cannot touch the guest's bot.
+    expect((await other.raw('seat:remove', { code, playerId: guestBot })).ok).toBe(false);
+    expect((await other.raw('seat:update', { code, playerId: guestBot, name: 'Nope' })).ok).toBe(false);
+
+    // The adder can edit and remove their own bot.
+    await guest.call('seat:update', { code, playerId: guestBot, name: 'Renamed' });
+    await guest.waitFor(code, (x) => x.seats.some((seat) => seat.name === 'Renamed'));
+    await guest.call('seat:remove', { code, playerId: guestBot });
+    // The host can edit and remove anyone's bot, and their own.
+    await host.call('seat:update', { code, playerId: guestBot2, name: 'Host renamed' });
+    await host.call('seat:remove', { code, playerId: guestBot2 });
+    await host.call('seat:remove', { code, playerId: hostBot });
+    await host.waitFor(code, (x) => x.seats.length === 0);
+  });
+
   it('enforces rule update permissions', async () => {
     const a = await connect();
     const b = await connect();

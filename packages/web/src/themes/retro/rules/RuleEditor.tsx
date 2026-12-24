@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DEFAULT_RULES, formatRuleValue, type HouseRules, type RuleDefinition, type RulesEditor } from '../../../core';
+import { formatOfficialRuleValue, type HouseRules, type RuleDefinition, type RulesEditor } from '../../../core';
 import { Segmented, Stepper, Switch } from '../ui/controls';
 import { Icon } from '../ui/Icon';
 import styles from './RuleEditor.module.css';
@@ -48,6 +48,7 @@ function RuleControl({ def, editor }: { def: RuleDefinition; editor: RulesEditor
             step={def.step}
             disabled={disabled}
             onCommit={set}
+            onInput={(v) => editor.input(def.key, v as HouseRules[typeof def.key])}
             prefix={def.unit === '$' ? '$' : undefined}
             suffix={def.unit && def.unit !== '$' ? (def.unit === 'x' ? '%' : ` ${def.unit}`) : undefined}
             format={def.unit === 'x' ? PERCENT : undefined}
@@ -70,7 +71,7 @@ export function RuleEditor({ editor }: { editor: RulesEditor }) {
               <RuleControl def={def} editor={editor} />
               {editor.isChanged(def.key) && !editor.readOnly && (
                 <button type="button" className={styles.reset} onClick={() => editor.reset(def.key)}>
-                  Reset to official ({formatRuleValue(def, DEFAULT_RULES[def.key])})
+                  Reset to official ({formatOfficialRuleValue(def)})
                 </button>
               )}
             </div>
@@ -97,11 +98,11 @@ export function RulesSummary({ editor, onShowAll }: { editor: RulesEditor; onSho
         </p>
       ) : (
         <ul className={styles.diffs}>
-          {editor.diffs.map(({ def, defaultValue }) => (
+          {editor.diffs.map(({ def }) => (
             <li key={def.key}>
               <span className={styles.diffLabel}>{def.label}</span>
               <span className={styles.diffValue}>{editor.format(def)}</span>
-              <span className={styles.diffDefault}>official: {formatRuleValue(def, defaultValue)}</span>
+              <span className={styles.diffDefault}>official: {formatOfficialRuleValue(def)}</span>
             </li>
           ))}
         </ul>

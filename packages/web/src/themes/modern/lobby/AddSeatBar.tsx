@@ -1,15 +1,18 @@
+import { useState } from 'react';
 import { controlsSeat, suggestSeat, useActions, useSession, type RoomSnapshot } from '../../../core';
 import { Button } from '../ui/Button';
+import { AddPlayerSheet } from './AddPlayerSheet';
 import styles from './AddSeatBar.module.css';
 
 export function AddSeatBar({ code, room }: { code: string; room: RoomSnapshot }) {
   const { clientId, displayName } = useSession();
   const actions = useActions(code);
   const hasSeat = room.seats.some((s) => controlsSeat(s, clientId));
+  const [adding, setAdding] = useState(false);
 
   const addHuman = () => {
-    const seat = suggestSeat(room.seats, { bot: false, name: hasSeat ? undefined : displayName });
-    return actions.addSeat({ ...seat, bot: false });
+    if (hasSeat) return setAdding(true);
+    return actions.addSeat({ ...suggestSeat(room.seats, { bot: false, name: displayName }), bot: false });
   };
   const addBot = () => actions.addSeat({ ...suggestSeat(room.seats, { bot: true }), bot: true });
 
@@ -21,6 +24,7 @@ export function AddSeatBar({ code, room }: { code: string; room: RoomSnapshot })
       <Button icon="bot" onClick={addBot} hint="Computer player">
         Add bot
       </Button>
+      <AddPlayerSheet open={adding} onClose={() => setAdding(false)} code={code} room={room} />
     </div>
   );
 }

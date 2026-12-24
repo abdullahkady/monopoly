@@ -107,7 +107,7 @@ function Lobby({ code }: { code: string }) {
         <Card className={`${styles.section} ${styles.rules}`}>
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>Rules</h2>
-            {rules.isOfficial ? <Badge tone="accent">Official</Badge> : <Badge tone="warn">{rules.diffs.length} house rules</Badge>}
+            {rules.isOfficial ? <Badge tone="accent">Official</Badge> : <Badge tone="warn">{rules.diffs.length} house {rules.diffs.length === 1 ? 'rule' : 'rules'}</Badge>}
           </div>
           {isHost ? (
             <>

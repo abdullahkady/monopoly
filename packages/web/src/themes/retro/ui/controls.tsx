@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Icon } from './Icon';
 import styles from './controls.module.css';
 
@@ -88,12 +88,14 @@ export function Segmented<T extends string>({
 }
 
 /**
- * Number input with -/+ buttons. Typing is local; the value is committed on blur/Enter
- * (and immediately for the buttons) so remote updates aren't sent per keystroke.
+ * Number input with -/+ buttons. The value is committed (clamped) on blur/Enter and immediately for
+ * the buttons. `onInput`, if given, also receives every valid value while typing (range-clamped),
+ * so drafts can update live; the parent decides whether to debounce remote updates.
  */
 export function Stepper({
   value,
   onCommit,
+  onInput,
   min = 0,
   max = Number.MAX_SAFE_INTEGER,
   step = 1,
@@ -105,6 +107,7 @@ export function Stepper({
 }: {
   value: number;
   onCommit(v: number): void;
+  onInput?(v: number): void;
   min?: number;
   max?: number;
   step?: number;
@@ -117,14 +120,21 @@ export function Stepper({
 }) {
   const shown = format ? format.toInput(value) : value;
   const [draft, setDraft] = useState(String(shown));
-  useEffect(() => setDraft(String(shown)), [shown]);
+  const focused = useRef(false);
+  // Outside changes replace the text, but never while the user is typing in it.
+  useEffect(() => {
+    if (!focused.current) setDraft(String(shown));
+  }, [shown]);
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
-  const commit = (raw: string) => {
+  const parse = (raw: string) => {
     const n = Number(raw);
-    if (!Number.isFinite(n) || raw.trim() === '') return setDraft(String(shown));
-    const next = clamp(format ? format.fromInput(n) : n);
+    return Number.isFinite(n) && raw.trim() !== '' ? clamp(format ? format.fromInput(n) : n) : null;
+  };
+  const commit = (raw: string) => {
+    const next = parse(raw);
+    if (next === null) return setDraft(String(shown));
     setDraft(String(format ? format.toInput(next) : next));
-    if (next !== value) onCommit(next);
+    if (next !== value || onInput) onCommit(next);
   };
   const bump = (dir: 1 | -1) => {
     const next = clamp(Number((value + dir * step).toFixed(6)));
@@ -143,12 +153,20 @@ export function Stepper({
           aria-label={label}
           value={draft}
           disabled={disabled}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={(e) => commit(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            const next = onInput ? parse(e.target.value) : null;
+            if (next !== null) onInput?.(next);
+          }}
+          onFocus={() => (focused.current = true)}
+          onBlur={(e) => {
+            focused.current = false;
+            commit(e.target.value);
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
           }}
-          size={Math.max(2, draft.length)}
+          style={{ width: `${Math.max(1, draft.length) + 1}ch` }}
         />
         {suffix && <span className={styles.affix}>{suffix}</span>}
       </span>

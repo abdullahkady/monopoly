@@ -133,7 +133,7 @@ export function startMockRoom(scenario: DevScenario): { code: string; stop(): vo
           color: String(p.color),
           controller: p.bot ? { kind: 'bot' } : { kind: 'human', clientId: me },
           connected: true,
-          originalClientId: p.bot ? null : me,
+          originalClientId: me,
         };
         snap = { ...snap, seats: [...snap.seats, seat] };
         publish();

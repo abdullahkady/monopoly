@@ -1,9 +1,12 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_RULES, type HouseRules, type RuleDefinition } from '@monopoly/engine';
 import type { RoomCode } from '@monopoly/protocol';
 import { formatRuleValue, groupRules, ruleDiffs, rulesOverrides, type RuleDiff, type RuleGroup } from '../rules';
 import { useCoreStore } from '../store';
 import { useActions } from './useActions';
+
+/** How long a room editor waits after the last keystroke before sending room:updateRules. */
+export const ROOM_RULES_DEBOUNCE_MS = 400;
 
 export interface RulesEditor {
   rules: HouseRules;
@@ -13,7 +16,13 @@ export interface RulesEditor {
   diffs: RuleDiff[];
   isOfficial: boolean;
   readOnly: boolean;
+  /** Commit a value now (toggles, selects, stepper buttons, number field blur/Enter). */
   set<K extends keyof HouseRules>(key: K, value: HouseRules[K]): void;
+  /**
+   * Live value while the user is typing in a number field. `rules` reflects it immediately; room
+   * editors send it after a short debounce (a later `set` sends it at once).
+   */
+  input<K extends keyof HouseRules>(key: K, value: HouseRules[K]): void;
   /** Restore one rule (or all, without a key) to the official default. */
   reset(key?: keyof HouseRules): void;
   isChanged(key: keyof HouseRules): boolean;
@@ -23,11 +32,14 @@ export interface RulesEditor {
   overrides: Partial<HouseRules>;
 }
 
-function buildEditor(
-  rules: HouseRules,
-  readOnly: boolean,
-  apply: (patch: Partial<HouseRules>) => void,
-): RulesEditor {
+interface EditorOps {
+  apply(patch: Partial<HouseRules>): void;
+  applyLive?(patch: Partial<HouseRules>): void;
+  /** Send anything still waiting for the debounce. */
+  flush?(): void;
+}
+
+function buildEditor(rules: HouseRules, readOnly: boolean, ops: EditorOps): RulesEditor {
   const diffs = ruleDiffs(rules);
   return {
     rules,
@@ -36,12 +48,18 @@ function buildEditor(
     isOfficial: diffs.length === 0,
     readOnly,
     set: (key, value) => {
-      if (!readOnly && rules[key] !== value) apply({ [key]: value } as Partial<HouseRules>);
+      if (readOnly) return;
+      if (rules[key] !== value) ops.apply({ [key]: value } as Partial<HouseRules>);
+      else ops.flush?.();
+    },
+    input: (key, value) => {
+      if (readOnly || rules[key] === value) return;
+      (ops.applyLive ?? ops.apply)({ [key]: value } as Partial<HouseRules>);
     },
     reset: (key) => {
       if (readOnly) return;
-      if (key) apply({ [key]: DEFAULT_RULES[key] } as Partial<HouseRules>);
-      else apply({ ...DEFAULT_RULES });
+      if (key) ops.apply({ [key]: DEFAULT_RULES[key] } as Partial<HouseRules>);
+      else ops.apply({ ...DEFAULT_RULES });
     },
     isChanged: (key) => rules[key] !== DEFAULT_RULES[key],
     format: (def) => formatRuleValue(def, rules[def.key]),
@@ -53,20 +71,59 @@ function buildEditor(
 export function useRulesDraft(initial: Partial<HouseRules> = {}): RulesEditor {
   const [rules, setRules] = useState<HouseRules>(() => ({ ...DEFAULT_RULES, ...initial }));
   const apply = useCallback((patch: Partial<HouseRules>) => setRules((r) => ({ ...r, ...patch })), []);
-  return useMemo(() => buildEditor(rules, false, apply), [rules, apply]);
+  return useMemo(() => buildEditor(rules, false, { apply }), [rules, apply]);
 }
 
 /**
- * Rule editor bound to a room. Editable only by the host, in the lobby or while paused;
- * every change is sent with room:updateRules (commit number fields on blur, not per keystroke).
+ * Rule editor bound to a room. Editable only by the host, in the lobby or while paused.
+ * Changes show immediately (optimistically) and are sent with room:updateRules: at once for `set`,
+ * after ROOM_RULES_DEBOUNCE_MS of no typing for `input`.
  */
 export function useRoomRules(code: RoomCode): RulesEditor | null {
   const room = useCoreStore((s) => s.rooms[code] ?? null);
   const clientId = useCoreStore((s) => s.clientId);
   const actions = useActions(code);
+  /** Sent or about-to-be-sent values, shown until the server has answered. */
+  const [pending, setPending] = useState<Partial<HouseRules>>({});
+  const queued = useRef<Partial<HouseRules>>({});
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const flush = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+    const patch = queued.current;
+    if (Object.keys(patch).length === 0) return;
+    queued.current = {};
+    void actions.updateRules(patch).then(() =>
+      setPending((p) => {
+        const next = { ...p };
+        for (const key of Object.keys(patch) as (keyof HouseRules)[]) if (next[key] === patch[key]) delete next[key];
+        return next;
+      }),
+    );
+  }, [actions]);
+
+  const enqueue = useCallback(
+    (patch: Partial<HouseRules>, debounce: boolean) => {
+      queued.current = { ...queued.current, ...patch };
+      setPending((p) => ({ ...p, ...patch }));
+      clearTimeout(timer.current);
+      if (debounce) timer.current = setTimeout(flush, ROOM_RULES_DEBOUNCE_MS);
+      else flush();
+    },
+    [flush],
+  );
+
+  useEffect(() => flush, [flush]);
+
   return useMemo(() => {
     if (!room) return null;
     const editable = room.hostClientId === clientId && (room.status === 'lobby' || !!room.paused);
-    return buildEditor(room.rules, !editable, (patch) => void actions.updateRules(patch));
-  }, [room, clientId, actions]);
+    const rules = editable ? { ...room.rules, ...pending } : room.rules;
+    return buildEditor(rules, !editable, {
+      apply: (patch) => enqueue(patch, false),
+      applyLive: (patch) => enqueue(patch, true),
+      flush,
+    });
+  }, [room, clientId, pending, enqueue, flush]);
 }

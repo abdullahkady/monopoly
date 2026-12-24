@@ -50,6 +50,14 @@ export function formatRuleValue(def: RuleDefinition, value: unknown): string {
   }
 }
 
+/**
+ * The official default for display next to an "official:" / "Reset to official" label. Select option
+ * labels may already say "(official)", which would read twice there, so that suffix is dropped.
+ */
+export function formatOfficialRuleValue(def: RuleDefinition): string {
+  return formatRuleValue(def, DEFAULT_RULES[def.key]).replace(/\s*\(official\)\s*$/i, '');
+}
+
 export interface RuleDiff {
   def: RuleDefinition;
   value: unknown;

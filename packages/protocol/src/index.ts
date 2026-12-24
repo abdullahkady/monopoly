@@ -35,7 +35,11 @@ export interface Seat {
   controller: SeatController;
   /** For human seats: whether the controlling client is currently connected. Always true for bots. */
   connected: boolean;
-  /** The client who created the seat; they may always reclaim it after being substituted. Null for bot-created seats. */
+  /**
+   * The client who created the seat (for bot seats: the member who added the bot). They may always
+   * reclaim it after being substituted, and may edit/remove it in the lobby while it is a bot or vacant.
+   * Null only for bot seats persisted by older servers (host-only for those).
+   */
   originalClientId: ClientId | null;
 }
 
@@ -126,11 +130,15 @@ export interface ClientToServerEvents {
     p: { code: RoomCode; name: string; token: TokenId; color: string; bot: boolean },
     ack: AckFn<{ playerId: PlayerId }>,
   ) => void;
-  /** Lobby only. Own seats, bot seats, or any seat for the host. */
+  /**
+   * Lobby only. Allowed for: the host (any seat); the seat's controller; or the seat's originalClientId
+   * while the seat is bot-controlled or vacant (so a bot may be edited only by the host or whoever added it).
+   */
   'seat:update': (
     p: { code: RoomCode; playerId: PlayerId; name?: string; token?: TokenId; color?: string },
     ack: AckFn,
   ) => void;
+  /** Lobby only. Same permissions as seat:update. */
   'seat:remove': (p: { code: RoomCode; playerId: PlayerId }, ack: AckFn) => void;
   /**
    * Substitution. Rules:

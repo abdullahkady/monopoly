@@ -216,6 +216,7 @@
   border: 0;
   background: transparent;
   text-align: center;
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-serif);
   font-size: 17px;
   font-weight: 700;
@@ -230,8 +231,13 @@
 }
 
 .affix {
+  flex: none;
   color: #6d604a;
   font-weight: 700;
+}
+
+.stepInput + .affix {
+  margin-left: 0.3em;
 }
 
 .spinner {

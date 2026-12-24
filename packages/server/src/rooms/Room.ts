@@ -413,7 +413,7 @@ export class Room implements TimerHost {
       token: input.token,
       color: input.color,
       controller: input.bot ? { kind: 'bot' } : { kind: 'human', clientId },
-      originalClientId: input.bot ? null : clientId,
+      originalClientId: clientId,
     });
     this.commit();
     return playerId;
@@ -568,15 +568,17 @@ export class Room implements TimerHost {
     return seat;
   }
 
-  /** Own seats, bot seats, your original seat, or any seat for the host. */
+  /**
+   * Own seats, bot or vacant seats you created, or any seat for the host. Bot seats saved before
+   * originalClientId was recorded for bots have it null, so only the host may change those.
+   */
   private requireEditableSeat(clientId: ClientId, playerId: PlayerId): SeatData {
     this.requireMember(clientId);
     const seat = this.requireSeat(playerId);
     const ok =
       this.hostClientId === clientId ||
-      seat.controller.kind === 'bot' ||
       isHuman(seat.controller, clientId) ||
-      (seat.controller.kind === 'vacant' && seat.originalClientId === clientId);
+      (seat.controller.kind !== 'human' && seat.originalClientId === clientId);
     if (!ok) throw new UserError('You may not change this seat');
     return seat;
   }

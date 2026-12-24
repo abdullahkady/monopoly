@@ -159,6 +159,7 @@ export {
   RULE_DEFINITIONS,
   groupRules,
   formatRuleValue,
+  formatOfficialRuleValue,
   ruleDiffs,
   isOfficialRules,
   rulesOverrides,

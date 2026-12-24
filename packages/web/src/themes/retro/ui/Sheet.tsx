@@ -25,6 +25,9 @@ export function Sheet({ open, onClose, title, subtitle, header, footer, size = '
   const canDismiss = (dismissible ?? true) && !!onClose;
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  // Callers often pass an inline onClose; re-running the focus effect on every render would steal focus.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -36,7 +39,7 @@ export function Sheet({ open, onClose, title, subtitle, header, footer, size = '
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && canDismiss) {
         e.stopPropagation();
-        onClose?.();
+        onCloseRef.current?.();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -45,7 +48,7 @@ export function Sheet({ open, onClose, title, subtitle, header, footer, size = '
       document.removeEventListener('keydown', onKey);
       previous?.focus?.({ preventScroll: true });
     };
-  }, [open, canDismiss, onClose]);
+  }, [open, canDismiss]);
 
   return createPortal(
     <AnimatePresence>

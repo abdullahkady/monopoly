@@ -21,7 +21,10 @@ export function suggestSeat(seats: Seat[], opts: { bot: boolean; name?: string }
   const names = new Set(seats.map((s) => s.name.toLowerCase()));
   let name = opts.name?.trim() ?? '';
   if (!name || names.has(name.toLowerCase())) {
-    const pool = opts.bot ? BOT_NAMES : Array.from({ length: MAX_SEATS }, (_, i) => `Player ${i + 1}`);
+    // Humans: "Player N" for the seat they'll take, so the third seat suggests "Player 3".
+    const pool = opts.bot
+      ? BOT_NAMES
+      : Array.from({ length: MAX_SEATS }, (_, i) => `Player ${((seats.length + i) % MAX_SEATS) + 1}`);
     name = pool.find((n) => !names.has(n.toLowerCase())) ?? `${opts.bot ? 'Bot' : 'Player'} ${seats.length + 1}`;
   }
   return {
@@ -55,10 +58,12 @@ export function seatPermissions(seat: Seat, room: Pick<RoomSnapshot, 'hostClient
   const isBot = seat.controller.kind === 'bot';
   const takeable =
     seat.controller.kind === 'vacant' || isBot || (seat.controller.kind === 'human' && !seat.connected) || seat.originalClientId === clientId;
+  const createdUnheld = clientId != null && seat.controller.kind !== 'human' && seat.originalClientId === clientId;
+  const editable = lobby && (mine || isHost || createdUnheld);
   return {
     mine,
-    canEdit: lobby && (mine || isBot || isHost),
-    canRemove: lobby && (mine || isBot || isHost),
+    canEdit: editable,
+    canRemove: editable,
     canTake: !mine && clientId != null && (isHost || takeable),
     canHandToBot: !isBot && (mine || isHost),
     canRelease: seat.controller.kind !== 'vacant' && (mine || isHost),
