@@ -1,4 +1,4 @@
-import { tradeFromPerspective, useActions, useGame, useGameUi, useLegal, type TradeOffer } from '../../../../core';
+import { useOpenTrades, useTradeCardModel, type TradeOffer } from '../../../../core';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { TokenAvatar } from '../../ui/TokenAvatar';
@@ -6,64 +6,47 @@ import { TradeSideSummary } from './TradeComposer';
 import styles from './trade.module.css';
 
 function TradeCard({ code, trade, viewer }: { code: string; trade: TradeOffer; viewer: string }) {
-  const g = useGame(code);
-  const ui = useGameUi();
-  const legal = useLegal(code, viewer);
-  const actions = useActions(code);
-  const view = tradeFromPerspective(trade, viewer);
-  const me = g.player(viewer);
-  const other = g.player(view.counterpart);
-  const mortgagedOf = (i: number) => !!g.game?.properties[i]?.mortgaged;
-  if (!me || !other) return null;
-  const canAccept = legal?.tradesToRespond.includes(trade.id);
-  const canCancel = legal?.tradesToCancel.includes(trade.id);
+  const m = useTradeCardModel(code, trade, viewer);
+  if (!m) return null;
+  const { me, other } = m;
 
   return (
     <article className={styles.tradeCard}>
       <header className={styles.tradeHead}>
         <TokenAvatar token={other.token} color={other.color} size={30} />
         <span>
-          {view.incoming ? (
+          {m.incoming ? (
             <>
-              <strong>{other.name}</strong> offers {g.isHotSeat ? <strong>{me.name}</strong> : 'you'} a trade
+              <strong>{other.name}</strong> offers {m.isHotSeat ? <strong>{me.name}</strong> : 'you'} a trade
             </>
           ) : (
             <>
-              {g.isHotSeat ? `${me.name}'s` : 'Your'} offer to <strong>{other.name}</strong>
+              {m.isHotSeat ? `${me.name}'s` : 'Your'} offer to <strong>{other.name}</strong>
             </>
           )}
         </span>
       </header>
       <div className={styles.review}>
-        <div className={styles.reviewSide}>
-          <span className={styles.reviewLabel}>{view.incoming ? 'You get' : 'They get'}</span>
-          <TradeSideSummary side={view.incoming ? view.gets : view.gives} mortgagedOf={mortgagedOf} />
-        </div>
-        <div className={styles.reviewSide}>
-          <span className={styles.reviewLabel}>{view.incoming ? 'You give' : 'You get'}</span>
-          <TradeSideSummary side={view.incoming ? view.gives : view.gets} mortgagedOf={mortgagedOf} />
-        </div>
+        {m.sides.map(({ label, side }) => (
+          <div key={label} className={styles.reviewSide}>
+            <span className={styles.reviewLabel}>{label}</span>
+            <TradeSideSummary side={side} mortgagedOf={m.mortgagedOf} />
+          </div>
+        ))}
       </div>
       <div className={styles.tradeActions}>
-        {view.incoming ? (
+        {m.incoming ? (
           <>
-            <Button variant="primary" icon="check" disabled={!canAccept} onClick={() => actions.acceptTrade(viewer, trade.id)}>
+            <Button variant="primary" icon="check" disabled={!m.canAccept} onClick={m.accept}>
               Accept
             </Button>
-            <Button
-              onClick={() => {
-                g.setViewAs(viewer);
-                ui.open({ kind: 'trade', counter: trade });
-              }}
-            >
-              Counter
-            </Button>
-            <Button variant="ghost" onClick={() => actions.rejectTrade(viewer, trade.id)}>
+            <Button onClick={m.counter}>Counter</Button>
+            <Button variant="ghost" onClick={m.reject}>
               Reject
             </Button>
           </>
         ) : (
-          <Button variant="ghost" icon="close" disabled={!canCancel} onClick={() => actions.cancelTrade(viewer, trade.id)}>
+          <Button variant="ghost" icon="close" disabled={!m.canCancel} onClick={m.withdraw}>
             Withdraw offer
           </Button>
         )}
@@ -73,17 +56,15 @@ function TradeCard({ code, trade, viewer }: { code: string; trade: TradeOffer; v
 }
 
 export function TradesSheet({ code, open, onClose }: { code: string; open: boolean; onClose(): void }) {
-  const g = useGame(code);
-  const mine = new Set(g.myPlayerIds);
-  const trades = (g.game?.trades ?? []).filter((t) => t.status === 'open' && (mine.has(t.to) || mine.has(t.from)));
+  const trades = useOpenTrades(code);
   return (
     <Sheet open={open} onClose={onClose} title="Trades" size="md">
       {trades.length === 0 ? (
         <p className={styles.nothing}>No open trades.</p>
       ) : (
         <div className={styles.tradeList}>
-          {trades.map((t) => (
-            <TradeCard key={t.id} code={code} trade={t} viewer={mine.has(t.to) ? t.to : t.from} />
+          {trades.map(({ trade, viewer }) => (
+            <TradeCard key={trade.id} code={code} trade={trade} viewer={viewer} />
           ))}
         </div>
       )}

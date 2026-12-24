@@ -1,24 +1,20 @@
-import { useEffect } from 'react';
 import {
   formatMoney,
   groupColor,
   groupKeyOf,
   isSideEmpty,
   ownableSpace,
-  useGame,
-  useTradeBuilder,
-  type Player,
+  useTradeComposerModel,
   type PlayerId,
-  type TradeBuilder,
   type TradeOffer,
   type TradeOfferSide,
-  type TradeSide,
+  type TradeSideEditor,
 } from '../../../../core';
-import { Banknote, DENOMINATIONS } from '../../ui/Banknotes';
 import { Button } from '../../ui/Button';
 import { Stepper } from '../../ui/controls';
 import { Sheet } from '../../ui/Sheet';
 import { TokenAvatar } from '../../ui/TokenAvatar';
+import { Banknote, DENOMINATIONS } from '../../ui/Banknotes';
 import styles from './trade.module.css';
 
 export function PropertyChip({ index, selected, mortgaged, onClick }: { index: number; selected?: boolean; mortgaged?: boolean; onClick?(): void }) {
@@ -61,35 +57,32 @@ export function TradeSideSummary({ side, mortgagedOf }: { side: TradeOfferSide; 
   );
 }
 
-function SideEditor({ b, side, owner, mortgagedOf }: { b: TradeBuilder; side: TradeSide; owner: Player; mortgagedOf(i: number): boolean }) {
-  const draft = b.draft[side];
-  const props = side === 'give' ? b.limits.giveProperties : b.limits.receiveProperties;
-  const maxCash = side === 'give' ? b.limits.giveCash : b.limits.receiveCash;
-  const maxCards = side === 'give' ? b.limits.giveJailCards : b.limits.receiveJailCards;
+function SideEditor({ e, mortgagedOf }: { e: TradeSideEditor; mortgagedOf(i: number): boolean }) {
+  const { owner, side } = e;
   return (
     <section className={styles.side} style={{ ['--c' as string]: owner.color }}>
       <header className={styles.sideHead}>
         <TokenAvatar token={owner.token} color={owner.color} size={26} />
         <span>
-          {side === 'give' ? 'You give' : `${owner.name} gives`}
+          {e.heading}
           <span className={styles.sideCash}>has {formatMoney(owner.cash)}</span>
         </span>
       </header>
       <div className={styles.chips}>
-        {props.length === 0 && <span className={styles.nothing}>No tradeable properties</span>}
-        {props.map((i) => (
-          <PropertyChip key={i} index={i} selected={draft.properties.includes(i)} mortgaged={mortgagedOf(i)} onClick={() => b.toggleProperty(side, i)} />
+        {e.properties.length === 0 && <span className={styles.nothing}>No tradeable properties</span>}
+        {e.properties.map((i) => (
+          <PropertyChip key={i} index={i} selected={e.selected(i)} mortgaged={mortgagedOf(i)} onClick={() => e.toggle(i)} />
         ))}
       </div>
       <div className={styles.fields}>
         <label className={styles.fieldRow}>
           <span>Cash</span>
-          <Stepper label={`${side} cash`} value={draft.cash} onCommit={(v) => b.setCash(side, v)} min={0} max={maxCash} step={10} prefix="$" />
+          <Stepper label={`${side} cash`} value={e.cash} onCommit={e.setCash} min={0} max={e.maxCash} step={10} prefix="$" />
         </label>
-        {maxCards > 0 && (
+        {e.maxJailCards > 0 && (
           <label className={styles.fieldRow}>
             <span>Jail cards</span>
-            <Stepper label={`${side} jail cards`} value={draft.jailCards} onCommit={(v) => b.setJailCards(side, v)} min={0} max={maxCards} />
+            <Stepper label={`${side} jail cards`} value={e.jailCards} onCommit={e.setJailCards} min={0} max={e.maxJailCards} />
           </label>
         )}
       </div>
@@ -110,25 +103,9 @@ export function TradeComposer({
   partner?: PlayerId;
   counter?: TradeOffer;
 }) {
-  const g = useGame(code);
-  const b = useTradeBuilder(code, g.controlledSeat?.playerId ?? null);
-  const { reset, counter: startCounter } = b;
-
-  useEffect(() => {
-    if (!open) return;
-    if (counter) startCounter(counter);
-    else reset(partner ?? null);
-    // Only when the sheet opens or its target changes, not on every builder update.
-  }, [open, partner, counter?.id]);
-
-  const game = g.game;
-  const mortgagedOf = (i: number) => !!game?.properties[i]?.mortgaged;
+  const m = useTradeComposerModel(code, { open, onClose, partner, counter });
+  const { b, mortgagedOf } = m;
   const me = b.me;
-
-  const submit = async () => {
-    const res = await b.submit();
-    if (res.ok) onClose();
-  };
 
   let body = null;
   let footer = null;
@@ -144,19 +121,19 @@ export function TradeComposer({
         ))}
       </div>
     );
-  } else if (me && b.partner && b.step === 'compose') {
+  } else if (m.sides) {
     body = (
       <>
         <div className={styles.columns}>
-          <SideEditor b={b} side="give" owner={me} mortgagedOf={mortgagedOf} />
-          <SideEditor b={b} side="receive" owner={b.partner} mortgagedOf={mortgagedOf} />
+          <SideEditor e={m.sides[0]} mortgagedOf={mortgagedOf} />
+          <SideEditor e={m.sides[1]} mortgagedOf={mortgagedOf} />
         </div>
         <p className={styles.footnote}>Properties in a colour group with buildings can't be traded until the buildings are sold.</p>
       </>
     );
     footer = (
       <>
-        {!counter && <Button onClick={() => b.goto('partner')}>Back</Button>}
+        {!m.isCounter && <Button onClick={() => b.goto('partner')}>Back</Button>}
         <Button variant="primary" disabled={!b.canSubmit} onClick={() => b.goto('review')}>
           Review
         </Button>
@@ -182,20 +159,17 @@ export function TradeComposer({
     footer = (
       <>
         <Button onClick={() => b.goto('compose')}>Edit</Button>
-        <Button variant="primary" icon="trade" disabled={!b.canSubmit} onClick={submit}>
-          {counter ? 'Send counter-offer' : 'Send offer'}
+        <Button variant="primary" icon="trade" disabled={!b.canSubmit} onClick={m.submit}>
+          {m.isCounter ? 'Send counter-offer' : 'Send offer'}
         </Button>
       </>
     );
   }
 
-  const title = counter ? 'Counter-offer' : b.partner && b.step !== 'partner' ? `Trade with ${b.partner.name}` : 'Trade with…';
   return (
-    <Sheet open={open && !!me} onClose={onClose} title={title} subtitle={me && g.isHotSeat ? `As ${me.name}` : undefined} size="lg" footer={footer}>
+    <Sheet open={m.open} onClose={onClose} title={m.title} subtitle={m.subtitle} size="lg" footer={footer}>
       {body}
-      {b.step === 'compose' && b.errors.length > 0 && !(b.errors.length === 1 && b.errors[0] === 'Add something to the trade.') && (
-        <p className={styles.error}>{b.errors[0]}</p>
-      )}
+      {m.composeError && <p className={styles.error}>{m.composeError}</p>}
     </Sheet>
   );
 }

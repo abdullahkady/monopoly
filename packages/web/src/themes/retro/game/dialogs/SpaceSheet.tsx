@@ -1,16 +1,5 @@
-import {
-  BOARD,
-  currentRent,
-  formatMoney,
-  groupSpaces,
-  isOwnable,
-  ownsFullGroup,
-  useGame,
-  useLegal,
-  utilityMultiplier,
-  type Space,
-} from '../../../../core';
 import type { ComponentType } from 'react';
+import { formatMoney, useSpaceSheetModel, type Space } from '../../../../core';
 import { ChanceMark, DiamondRing, GoArrow, JailBars, Policeman, RoadsterCar, TaxDiamond, TreasureChest } from '../board/art';
 import { Sheet } from '../../ui/Sheet';
 import { TokenAvatar } from '../../ui/TokenAvatar';
@@ -39,55 +28,17 @@ function SpaceArt({ kind }: { kind: Space['kind'] }) {
   );
 }
 
-function describeSpace(kind: string, rules: { goSalary: number; incomeTaxAmount: number; luxuryTaxAmount: number; jailFine: number; freeParking: string }): string {
-  switch (kind) {
-    case 'go':
-      return `Collect ${formatMoney(rules.goSalary)} salary every time you pass GO.`;
-    case 'jail':
-      return `Just visiting — or stuck inside. Get out by rolling doubles, paying ${formatMoney(rules.jailFine)}, or using a Get Out of Jail Free card.`;
-    case 'freeParking':
-      return rules.freeParking === 'pot' ? 'House rule: collect the jackpot of taxes and fees!' : 'A free resting place. Nothing happens here.';
-    case 'goToJail':
-      return 'Go directly to Jail. Do not pass GO, do not collect salary.';
-    case 'chance':
-      return 'Draw a Chance card and follow its instructions.';
-    case 'communityChest':
-      return 'Draw a Community Chest card and follow its instructions.';
-    case 'incomeTax':
-      return `Pay ${formatMoney(rules.incomeTaxAmount)} to the bank.`;
-    case 'luxuryTax':
-      return `Pay ${formatMoney(rules.luxuryTaxAmount)} to the bank.`;
-    default:
-      return '';
-  }
-}
-
 export function SpaceSheet({ code, index, onClose }: { code: string; index: number | null; onClose(): void }) {
-  const g = useGame(code);
-  const legal = useLegal(code, g.controlledSeat?.playerId);
-  const game = g.game;
-  const space = index === null ? null : BOARD[index];
-  const open = index !== null && !!space && !!game;
+  const m = useSpaceSheetModel(code, index);
+  const { game, legal, ownable } = m;
 
   let body = null;
-  if (open && space && game) {
-    const property = game.properties[space.index] ?? null;
-    const owner = g.player(property?.owner);
-    const here = g.players.filter((p) => !p.bankrupt && p.position === space.index);
-    if (isOwnable(space)) {
-      const countOwned = (key: 'railroad' | 'utility') => groupSpaces(key).filter((i) => game.properties[i]?.owner === owner?.id).length;
-      const rent = currentRent(game, space.index);
-      const mult = utilityMultiplier(game, space.index);
+  if (m.open && game) {
+    if (ownable) {
+      const { space, property, owner } = ownable;
       body = (
         <>
-          <TitleDeed
-            space={space}
-            property={property}
-            ownerRailroads={space.kind === 'railroad' && owner ? countOwned('railroad') : 0}
-            ownerUtilities={space.kind === 'utility' && owner ? countOwned('utility') : 0}
-            fullGroup={space.kind === 'street' && !!owner && ownsFullGroup(game, owner.id, space.group)}
-            doubleRent={game.rules.doubleRentOnUnimprovedMonopoly}
-          />
+          <TitleDeed space={space} property={property} {...ownable.deed} />
           <div className={styles.status}>
             {owner ? (
               <div className={styles.statusRow}>
@@ -95,9 +46,7 @@ export function SpaceSheet({ code, index, onClose }: { code: string; index: numb
                 <span>
                   Owned by <strong>{owner.name}</strong>
                 </span>
-                <span className={styles.statusValue}>
-                  {property?.mortgaged ? 'No rent (mortgaged)' : mult ? `Rent ${mult}× dice` : rent !== null ? `Rent ${formatMoney(rent)}` : ''}
-                </span>
+                <span className={styles.statusValue}>{ownable.rent}</span>
               </div>
             ) : (
               <div className={styles.statusRow}>
@@ -112,25 +61,23 @@ export function SpaceSheet({ code, index, onClose }: { code: string; index: numb
     } else {
       body = (
         <div className={styles.spaceInfo}>
-          <SpaceArt kind={space.kind} />
-          <p>{describeSpace(space.kind, game.rules)}</p>
-          {space.kind === 'freeParking' && game.rules.freeParking === 'pot' && (
-            <p className={styles.pot}>Jackpot: {formatMoney(game.freeParkingPot)}</p>
-          )}
+          {m.space && <SpaceArt kind={m.space.kind} />}
+          <p>{m.description}</p>
+          {m.jackpot !== null && <p className={styles.pot}>Jackpot: {formatMoney(m.jackpot)}</p>}
         </div>
       );
     }
-    if (here.length) {
+    if (m.here.length) {
       body = (
         <>
           {body}
           <div className={styles.here}>
             <span>Here now:</span>
-            {here.map((p) => (
+            {m.here.map(({ player: p, note }) => (
               <span key={p.id} className={styles.herePlayer}>
                 <TokenAvatar token={p.token} color={p.color} size={22} />
                 {p.name}
-                {space.index === 10 && (p.inJail ? ' (in jail)' : ' (visiting)')}
+                {note}
               </span>
             ))}
           </div>
@@ -140,7 +87,7 @@ export function SpaceSheet({ code, index, onClose }: { code: string; index: numb
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={space && !isOwnable(space) ? space.name : undefined} size="sm">
+    <Sheet open={m.open} onClose={onClose} title={m.title} size="sm">
       {body}
     </Sheet>
   );

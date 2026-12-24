@@ -1,7 +1,6 @@
-import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCardReveal, useReducedMotion } from '../../../../core';
+import { useReducedMotion, useTimedCardReveal } from '../../../../core';
 import { TokenAvatar } from '../../ui/TokenAvatar';
 import styles from './overlays.module.css';
 
@@ -9,17 +8,9 @@ const SHOW_MS = 5200;
 
 /** Flips a freshly drawn Chance / Community Chest card onto the screen; tap or wait to dismiss. */
 export function CardReveal({ code, suppressed }: { code: string; suppressed?: boolean }) {
-  const { reveal, dismiss } = useCardReveal(code);
+  const { card, dismiss } = useTimedCardReveal(code, SHOW_MS, suppressed);
   const reduced = useReducedMotion();
 
-  useEffect(() => {
-    if (!reveal) return;
-    const t = setTimeout(dismiss, SHOW_MS);
-    return () => clearTimeout(t);
-    // `dismiss` is recreated every render; the timer belongs to the card.
-  }, [reveal?.id]);
-
-  const card = !suppressed ? reveal : null;
   return createPortal(
     <AnimatePresence>
       {card && (

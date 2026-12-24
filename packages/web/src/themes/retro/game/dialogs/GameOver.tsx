@@ -1,24 +1,19 @@
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { formatMoney, ordinal, standings, useAppNavigation, useGame, useReducedMotion } from '../../../../core';
+import { formatMoney, ordinal, useGameOverModel, useReducedMotion } from '../../../../core';
 import { Banknote, DENOMINATIONS } from '../../ui/Banknotes';
 import { Button } from '../../ui/Button';
 import { TokenAvatar } from '../../ui/TokenAvatar';
 import styles from './overlays.module.css';
 
 export function GameOver({ code, open, onClose }: { code: string; open: boolean; onClose(): void }) {
-  const g = useGame(code);
-  const nav = useAppNavigation();
+  const m = useGameOverModel(code, open);
   const reduced = useReducedMotion();
-  const game = g.game;
-  const show = open && g.finished && !!game;
-  const rows = game ? standings(game) : [];
-  const winner = g.winner;
-  const iWon = !!winner && g.myPlayerIds.includes(winner.id);
+  const { winner } = m;
 
   return createPortal(
     <AnimatePresence>
-      {show && (
+      {m.show && (
         <motion.div
           className={styles.fullscreen}
           data-retro-root
@@ -49,13 +44,13 @@ export function GameOver({ code, open, onClose }: { code: string; open: boolean;
             {winner ? (
               <div className={styles.winner}>
                 <TokenAvatar token={winner.token} color={winner.color} size={84} ring />
-                <p className={styles.ribbon}>{iWon && !g.isHotSeat ? 'You win!' : 'Winner'}</p>
+                <p className={styles.ribbon}>{m.winnerLabel}</p>
                 <h2 className={styles.winnerName}>{winner.name}</h2>
-                {game?.endReason && (
+                {m.endReason && (
                   <p className={styles.endReason}>
-                    {game.endReason === 'time-limit'
+                    {m.endReason === 'time-limit'
                       ? 'Highest net worth when time ran out'
-                      : game.endReason === 'resignation'
+                      : m.endReason === 'resignation'
                         ? 'Everyone else resigned'
                         : 'Last player standing — everyone else went broke'}
                   </p>
@@ -65,7 +60,7 @@ export function GameOver({ code, open, onClose }: { code: string; open: boolean;
               <h2 className={styles.winnerName}>Game over</h2>
             )}
             <ol className={styles.standings}>
-              {rows.map((r) => (
+              {m.standings.map((r) => (
                 <li key={r.player.id} className={styles.standing} data-out={r.player.bankrupt || undefined}>
                   <span className={styles.rank}>{ordinal(r.rank)}</span>
                   <TokenAvatar token={r.player.token} color={r.player.color} size={30} dimmed={r.player.bankrupt} />
@@ -76,7 +71,7 @@ export function GameOver({ code, open, onClose }: { code: string; open: boolean;
             </ol>
             <div className={styles.resultActions}>
               <Button onClick={onClose}>View board</Button>
-              <Button variant="primary" icon="home" onClick={nav.goHome}>
+              <Button variant="primary" icon="home" onClick={m.goHome}>
                 Home
               </Button>
             </div>

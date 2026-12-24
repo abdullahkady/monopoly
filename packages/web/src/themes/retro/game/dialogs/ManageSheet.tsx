@@ -1,4 +1,4 @@
-import { debtGuidance, formatMoney, propertiesByGroup, readableTextColor, useGame, useGameUi, useLegal } from '../../../../core';
+import { formatMoney, readableTextColor, useManageSheetModel } from '../../../../core';
 import { AnimatedMoney } from '../../ui/AnimatedMoney';
 import { CashTray } from '../../ui/Banknotes';
 import { Sheet } from '../../ui/Sheet';
@@ -19,23 +19,11 @@ function BuildingsLabel({ houses, street }: { houses: number; street: boolean })
 }
 
 export function ManageSheet({ code, open, onClose }: { code: string; open: boolean; onClose(): void }) {
-  const g = useGame(code);
-  const ui = useGameUi();
-  const me = g.controlledPlayer;
-  const legal = useLegal(code, me?.id);
-  const game = g.game;
-
-  const groups = game && me ? propertiesByGroup(game, me.id) : [];
-  const debt = game && me ? debtGuidance(game, me.id) : null;
+  const m = useManageSheetModel(code);
+  const { me, game, legal } = m;
 
   return (
-    <Sheet
-      open={open && !!me}
-      onClose={onClose}
-      title={me ? `${me.name}'s holdings` : 'Holdings'}
-      subtitle={game?.rules.manageOnlyOnOwnTurn && !legal?.isCurrentPlayer ? 'House rule: you can only build or mortgage on your turn.' : undefined}
-      size="md"
-    >
+    <Sheet open={open && !!me} onClose={onClose} title={me ? `${me.name}'s holdings` : 'Holdings'} subtitle={m.subtitle} size="md">
       {me && game && (
         <>
           <div className={styles.manageHead}>
@@ -53,14 +41,14 @@ export function ManageSheet({ code, open, onClose }: { code: string; open: boole
               <CashTray cash={me.cash} />
             </div>
           </div>
-          {debt && debt.shortfall > 0 && (
+          {m.debt && (
             <div className={styles.debtNote}>
-              Raise <strong>{formatMoney(debt.shortfall)}</strong> to pay {debt.creditor?.name ?? 'the bank'}.
+              Raise <strong>{formatMoney(m.debt.shortfall)}</strong> to pay {m.debt.to}.
             </div>
           )}
-          {groups.length === 0 && <p className={styles.muted}>You don't own any property yet.</p>}
+          {m.groups.length === 0 && <p className={styles.muted}>You don't own any property yet.</p>}
           <div className={styles.groups}>
-            {groups.map((gr) => (
+            {m.groups.map((gr) => (
               <section key={gr.key} className={styles.group} style={{ ['--g' as string]: gr.color }}>
                 <header className={styles.groupHead} data-dark={readableTextColor(gr.color) === '#ffffff' || undefined}>
                   <span className={styles.groupSwatch} />
@@ -71,7 +59,7 @@ export function ManageSheet({ code, open, onClose }: { code: string; open: boole
                 </header>
                 {gr.spaces.map(({ index, space, state }) => (
                   <div key={index} className={styles.propRow} data-mortgaged={state.mortgaged || undefined}>
-                    <button type="button" className={styles.propName} onClick={() => ui.open({ kind: 'space', index })}>
+                    <button type="button" className={styles.propName} onClick={() => m.openSpace(index)}>
                       {space.name}
                       <span className={styles.propMeta}>
                         {state.mortgaged ? 'Mortgaged' : <BuildingsLabel houses={state.houses} street={space.kind === 'street'} />}

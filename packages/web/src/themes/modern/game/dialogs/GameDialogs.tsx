@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { useAuction, useGame, useGameUi, useLiveEvents, useNotices } from '../../../../core';
+import { useGameDialogsModel, useGameUi } from '../../../../core';
 import { AuctionSheet } from './AuctionSheet';
 import { CardReveal } from './CardReveal';
 import { GameOver } from './GameOver';
@@ -15,27 +14,8 @@ import { TradesSheet } from './TradesSheet';
 /** Every modal of the game screen; which sheet is open lives in GameUi. */
 export function GameDialogs({ code }: { code: string }) {
   const ui = useGameUi();
-  const g = useGame(code);
-  const auction = useAuction(code);
-  const { push } = useNotices();
+  const m = useGameDialogsModel(code);
   const panel = ui.panel;
-
-  // Auctions pop open for everyone; observers may minimise until the next auction.
-  const auctionKey = g.game?.auction ? `${g.game.turnNumber}-${g.game.auction.space}` : null;
-  const [minimized, setMinimized] = useState<string | null>(null);
-  const myBid = !!auction?.mySeat && auction.minBid !== null;
-  const auctionOpen =
-    !!auctionKey && !g.paused && (myBid || panel?.kind === 'auction' || (minimized !== auctionKey && panel === null));
-
-  const [resultsDismissed, setResultsDismissed] = useState(false);
-
-  useLiveEvents(code, (e) => {
-    if (e.type === 'TRADE_PROPOSED' && g.myPlayerIds.includes(e.to)) {
-      const from = g.player(e.from)?.name ?? 'Someone';
-      const to = g.isHotSeat ? ` to ${g.player(e.to)?.name ?? ''}` : '';
-      push({ level: 'info', message: `${from} sent a trade offer${to}. Open Trades to respond.`, code });
-    }
-  });
 
   return (
     <>
@@ -50,26 +30,12 @@ export function GameDialogs({ code }: { code: string }) {
       />
       <TradesSheet code={code} open={panel?.kind === 'trades'} onClose={ui.close} />
       <MenuSheet code={code} open={panel?.kind === 'menu'} onClose={ui.close} />
-      <AuctionSheet
-        code={code}
-        open={auctionOpen}
-        onMinimize={() => {
-          setMinimized(auctionKey);
-          if (panel?.kind === 'auction') ui.close();
-        }}
-      />
+      <AuctionSheet code={code} open={m.auctionOpen} onMinimize={m.minimizeAuction} />
       <MortgageDecisionSheet code={code} />
       <PauseOverlay code={code} />
       <HandoffOverlay code={code} />
-      <GameOver
-        code={code}
-        open={panel?.kind === 'results' || (!resultsDismissed && panel === null)}
-        onClose={() => {
-          setResultsDismissed(true);
-          ui.close();
-        }}
-      />
-      <CardReveal code={code} suppressed={g.needsHandoff && g.game?.phase !== 'auction'} />
+      <GameOver code={code} open={m.resultsOpen} onClose={m.closeResults} />
+      <CardReveal code={code} suppressed={m.cardSuppressed} />
     </>
   );
 }

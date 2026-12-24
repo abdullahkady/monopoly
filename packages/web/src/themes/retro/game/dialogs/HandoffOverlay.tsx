@@ -1,24 +1,20 @@
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { useGame } from '../../../../core';
+import { useHandoffModel } from '../../../../core';
 import { Button } from '../../ui/Button';
 import { TokenAvatar } from '../../ui/TokenAvatar';
 import styles from './overlays.module.css';
 
-/**
- * Hot-seat: covers the screen between two local players so nobody acts for the wrong seat.
- * Skipped during auctions, where bids are public and the bidder changes every few seconds.
- */
+/** Hot-seat: covers the screen between two local players so nobody acts for the wrong seat. */
 export function HandoffOverlay({ code }: { code: string }) {
-  const g = useGame(code);
-  const seat = g.needsHandoff && !g.paused && !g.finished && g.game?.phase !== 'auction' ? g.activeSeat : null;
-  const player = seat ? g.player(seat.playerId) : null;
+  const handoff = useHandoffModel(code);
+  const player = handoff?.player;
 
   return createPortal(
     <AnimatePresence>
-      {seat && player && (
+      {handoff && player && (
         <motion.div
-          key={seat.playerId}
+          key={handoff.seat.playerId}
           className={styles.fullscreen}
           data-retro-root
           style={{ ['--c' as string]: player.color }}
@@ -33,7 +29,7 @@ export function HandoffOverlay({ code }: { code: string }) {
             <TokenAvatar token={player.token} color={player.color} size={88} ring />
             <p className={styles.kicker}>Pass the device to</p>
             <h2 className={styles.handoffName}>{player.name}</h2>
-            <Button variant="primary" size="lg" icon="hand" onClick={g.acknowledgeHandoff}>
+            <Button variant="primary" size="lg" icon="hand" onClick={handoff.acknowledge}>
               I'm {player.name} — let's go
             </Button>
           </motion.div>

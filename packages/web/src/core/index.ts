@@ -111,6 +111,52 @@ export {
   type EventLogLine,
   type GameHeaderModel,
 } from './hooks/usePanels';
+export {
+  describeSpace,
+  rentStatus,
+  titleDeedContext,
+  propertyActionOptions,
+  pauseReason,
+  seatsNeedingHelp,
+  seatStatus,
+  type PropertyActionKind,
+} from './gameDialogs';
+export {
+  useGameDialogsModel,
+  useAuctionSheetModel,
+  useMenuModel,
+  type GameDialogsModel,
+  type AuctionSheetModel,
+  type MenuModel,
+} from './hooks/useGameDialogs';
+export {
+  useTradeComposerModel,
+  useOpenTrades,
+  useTradeCardModel,
+  type TradeComposerModel,
+  type TradeSideEditor,
+  type TradeCardModel,
+} from './hooks/useTradeDialogs';
+export {
+  useManageSheetModel,
+  usePropertyActions,
+  useSpaceSheetModel,
+  useMortgageDecisionModel,
+  type ManageSheetModel,
+  type SpaceSheetModel,
+  type OwnableSpaceInfo,
+  type MortgageDecisionModel,
+} from './hooks/usePropertyDialogs';
+export {
+  usePauseOverlayModel,
+  useSeatFixModel,
+  useGameOverModel,
+  useHandoffModel,
+  useTimedCardReveal,
+  type PauseOverlayModel,
+  type SeatFixModel,
+  type GameOverModel,
+} from './hooks/useOverlays';
 export { useTapGuard, isStrayTap, DOUBLE_TAP_MS } from './hooks/useTapGuard';
 
 // Headless UI behaviour (themes own the markup)

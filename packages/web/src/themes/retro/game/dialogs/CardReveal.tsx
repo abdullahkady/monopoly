@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCardReveal, useReducedMotion, type CardView } from '../../../../core';
+import { useReducedMotion, useTimedCardReveal, type CardView } from '../../../../core';
 import { CardBack, CardFront, DECK_NAMES } from '../cards/Cards';
 import styles from './overlays.module.css';
 
@@ -68,14 +68,6 @@ export function CardModal({ card, onClose, hint = 'Tap to close' }: { card: Card
 
 /** Flips a freshly drawn Chance / Community Chest card onto the screen; tap or wait to dismiss. */
 export function CardReveal({ code, suppressed }: { code: string; suppressed?: boolean }) {
-  const { reveal, dismiss } = useCardReveal(code);
-
-  useEffect(() => {
-    if (!reveal) return;
-    const t = setTimeout(dismiss, SHOW_MS);
-    return () => clearTimeout(t);
-    // `dismiss` is recreated every render; the timer belongs to the card.
-  }, [reveal?.id]);
-
-  return <CardModal card={!suppressed ? reveal : null} onClose={dismiss} />;
+  const { card, dismiss } = useTimedCardReveal(code, SHOW_MS, suppressed);
+  return <CardModal card={card} onClose={dismiss} />;
 }
