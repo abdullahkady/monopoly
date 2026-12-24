@@ -1,16 +1,13 @@
 import { Link } from 'react-router-dom';
-import { formatRelativeTime, useRecentRooms, useRoomList, type RoomSummary } from '../../../core';
+import { formatRelativeTime, roomPlayersMeta, roomStatusBadge, usePublicRooms, useRecentRooms, type RoomSummary } from '../../../core';
 import { IconButton } from '../ui/Button';
 import { Badge, Card, Spinner } from '../ui/controls';
 import { Icon } from '../ui/Icon';
 import styles from './HomeCards.module.css';
 
 function statusBadge(status: RoomSummary['status'] | 'unknown', paused?: boolean) {
-  if (paused) return <Badge tone="warn">Paused</Badge>;
-  if (status === 'playing') return <Badge tone="accent">Playing</Badge>;
-  if (status === 'finished') return <Badge>Finished</Badge>;
-  if (status === 'lobby') return <Badge tone="info">Lobby</Badge>;
-  return null;
+  const badge = roomStatusBadge(status, paused);
+  return badge && <Badge tone={badge.tone}>{badge.label}</Badge>;
 }
 
 export function RecentRooms() {
@@ -40,10 +37,7 @@ export function RecentRooms() {
 }
 
 export function PublicRooms() {
-  const { rooms, loading, error, refresh } = useRoomList();
-  const { recent } = useRecentRooms();
-  const mine = new Set(recent.map((r) => r.code));
-  const list = rooms.filter((r) => !mine.has(r.code) && r.status !== 'finished');
+  const { rooms: list, loading, error, refresh } = usePublicRooms();
   return (
     <Card className={styles.card}>
       <div className={styles.listHead}>
@@ -67,8 +61,7 @@ export function PublicRooms() {
                 <span className={styles.roomText}>
                   <span className={styles.roomName}>{r.name}</span>
                   <span className={styles.roomMeta}>
-                    {r.playerCount} player{r.playerCount === 1 ? '' : 's'}
-                    {r.vacantSeats > 0 && ` · ${r.vacantSeats} open seat${r.vacantSeats === 1 ? '' : 's'}`}
+                    {roomPlayersMeta(r)}
                     {` · ${formatRelativeTime(r.updatedAt)}`}
                   </span>
                 </span>

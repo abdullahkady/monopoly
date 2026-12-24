@@ -1,17 +1,13 @@
 import { useState } from 'react';
-import { formatOfficialRuleValue, type HouseRules, type RuleDefinition, type RulesEditor } from '../../../core';
+import { formatOfficialRuleValue, ruleField, type RuleDefinition, type RuleField, type RulesEditor } from '../../../core';
 import { Segmented, Stepper, Switch } from '../ui/controls';
 import { Icon } from '../ui/Icon';
 import styles from './RuleEditor.module.css';
 
-const PERCENT = { toInput: (v: number) => Math.round(v * 100), fromInput: (v: number) => v / 100 };
+function RuleControl({ def, field, revision }: { def: RuleDefinition; field: RuleField; revision: number }) {
+  const { value, set, disabled, control } = field;
 
-function RuleControl({ def, editor }: { def: RuleDefinition; editor: RulesEditor }) {
-  const value = editor.rules[def.key];
-  const set = (v: unknown) => editor.set(def.key, v as HouseRules[typeof def.key]);
-  const disabled = editor.readOnly || editor.isLocked(def.key);
-
-  if (def.type === 'boolean') {
+  if (control.kind === 'switch') {
     return <Switch checked={!!value} onChange={set} label={def.label} description={def.description} disabled={disabled} />;
   }
   return (
@@ -21,38 +17,30 @@ function RuleControl({ def, editor }: { def: RuleDefinition; editor: RulesEditor
         <span className={styles.description}>{def.description}</span>
       </div>
       <div className={styles.control}>
-        {def.type === 'select' ? (
-          def.options.length <= 2 ? (
-            <Segmented
-              label={def.label}
-              value={String(value)}
-              onChange={set}
-              disabled={disabled}
-              options={def.options.map((o) => ({ value: o.value, label: o.label.replace(/\s*\(.*\)$/, '') }))}
-            />
-          ) : (
-            <select className={styles.select} value={String(value)} onChange={(e) => set(e.target.value)} disabled={disabled}>
-              {def.options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          )
+        {control.kind === 'segmented' ? (
+          <Segmented label={def.label} value={String(value)} onChange={set} disabled={disabled} options={control.options} />
+        ) : control.kind === 'select' ? (
+          <select className={styles.select} value={String(value)} onChange={(e) => set(e.target.value)} disabled={disabled}>
+            {control.options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
         ) : (
           <Stepper
             label={def.label}
             value={Number(value)}
-            min={def.min}
-            max={def.max}
-            step={def.step}
+            min={control.min}
+            max={control.max}
+            step={control.step}
             disabled={disabled}
-            resync={editor.revision}
+            resync={revision}
             onCommit={set}
-            onInput={(v) => editor.input(def.key, v as HouseRules[typeof def.key])}
-            prefix={def.unit === '$' ? '$' : undefined}
-            suffix={def.unit && def.unit !== '$' ? (def.unit === 'x' ? '%' : ` ${def.unit}`) : undefined}
-            format={def.unit === 'x' ? PERCENT : undefined}
+            onInput={field.input}
+            prefix={control.prefix}
+            suffix={control.suffix}
+            format={control.format}
           />
         )}
       </div>
@@ -67,21 +55,24 @@ export function RuleEditor({ editor }: { editor: RulesEditor }) {
       {editor.groups.map((g) => (
         <fieldset key={g.category} className={styles.group}>
           <legend className={styles.legend}>{g.category}</legend>
-          {g.rules.map((def) => (
-            <div key={def.key} className={styles.item} data-changed={editor.isChanged(def.key) || undefined}>
-              <RuleControl def={def} editor={editor} />
-              {editor.isLocked(def.key) && !editor.readOnly && (
-                <p className={styles.locked}>
-                  <Icon name="lock" size={13} /> Locked once the game starts
-                </p>
-              )}
-              {editor.isChanged(def.key) && !editor.readOnly && !editor.isLocked(def.key) && (
-                <button type="button" className={styles.reset} onClick={() => editor.reset(def.key)}>
-                  Reset to official ({formatOfficialRuleValue(def)})
-                </button>
-              )}
-            </div>
-          ))}
+          {g.rules.map((def) => {
+            const field = ruleField(def, editor);
+            return (
+              <div key={def.key} className={styles.item} data-changed={field.changed || undefined}>
+                <RuleControl def={def} field={field} revision={editor.revision} />
+                {field.locked && (
+                  <p className={styles.locked}>
+                    <Icon name="lock" size={13} /> Locked once the game starts
+                  </p>
+                )}
+                {field.resettable && (
+                  <button type="button" className={styles.reset} onClick={field.reset}>
+                    Reset to official ({field.officialValue})
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </fieldset>
       ))}
       {!editor.readOnly && !editor.isOfficial && (

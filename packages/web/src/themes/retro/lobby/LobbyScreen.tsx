@@ -1,14 +1,4 @@
-import { useState } from 'react';
-import {
-  canStartGame,
-  MAX_SEATS,
-  useActions,
-  useAppNavigation,
-  useRoom,
-  useRoomCode,
-  useRoomRules,
-  useSession,
-} from '../../../core';
+import { useLobbyModel, useRoom, useRoomCode } from '../../../core';
 import { RuleEditor, RulesSummary } from '../rules/RuleEditor';
 import { AppearanceButton } from '../ui/AppearanceMenu';
 import { Button, IconButton } from '../ui/Button';
@@ -34,32 +24,18 @@ export function LobbyScreen() {
 }
 
 function Lobby({ code }: { code: string }) {
-  const { room, isHost } = useRoom(code);
-  const { clientId } = useSession();
-  const actions = useActions(code);
-  const nav = useAppNavigation();
-  const rules = useRoomRules(code);
-  const [rulesOpen, setRulesOpen] = useState(false);
-  if (!room || !rules) return null;
-
-  const start = canStartGame(room, clientId);
-  const full = room.seats.length >= MAX_SEATS;
-
-  const leave = async () => {
-    const res = await actions.leave();
-    if (res.ok) nav.goHome();
-  };
+  const m = useLobbyModel(code);
+  if (!m) return null;
+  const { room, rules } = m;
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <IconButton icon="chevronLeft" label="Home" onClick={nav.goHome} />
+        <IconButton icon="chevronLeft" label="Home" onClick={m.goHome} />
         <Logo size="xs" className={styles.logo} />
         <div className={styles.headText}>
           <h1 className={styles.title}>{room.name}</h1>
-          <span className={styles.sub}>
-            {room.isPublic ? 'Public room' : 'Private room'} · {room.members.filter((m) => m.connected).length} online
-          </span>
+          <span className={styles.sub}>{m.subtitle}</span>
         </div>
         <AppearanceButton />
       </header>
@@ -71,9 +47,7 @@ function Lobby({ code }: { code: string }) {
           <Card className={styles.section}>
             <div className={styles.sectionHead}>
               <h2 className={styles.sectionTitle}>Players</h2>
-              <Badge tone={room.seats.length >= 2 ? 'accent' : 'neutral'}>
-                {room.seats.length} / {MAX_SEATS}
-              </Badge>
+              <Badge tone={m.enoughSeats ? 'accent' : 'neutral'}>{m.seatCount}</Badge>
             </div>
             {room.seats.length === 0 ? (
               <p className={styles.empty}>No players yet. Add yourself, friends on this device, or bots.</p>
@@ -84,7 +58,7 @@ function Lobby({ code }: { code: string }) {
                 ))}
               </ul>
             )}
-            {!full && <AddSeatBar code={code} room={room} />}
+            {!m.full && <AddSeatBar code={code} room={room} />}
           </Card>
 
           <Card className={styles.section}>
@@ -92,12 +66,12 @@ function Lobby({ code }: { code: string }) {
               <h2 className={styles.sectionTitle}>In the room</h2>
             </div>
             <ul className={styles.members}>
-              {room.members.map((m) => (
-                <li key={m.clientId} className={styles.member}>
-                  <span className={styles.dot} data-online={m.connected || undefined} />
-                  {m.displayName}
-                  {m.clientId === clientId && <Badge>You</Badge>}
-                  {m.clientId === room.hostClientId && <Badge tone="warn">Host</Badge>}
+              {m.members.map(({ member, isMe, isHost }) => (
+                <li key={member.clientId} className={styles.member}>
+                  <span className={styles.dot} data-online={member.connected || undefined} />
+                  {member.displayName}
+                  {isMe && <Badge>You</Badge>}
+                  {isHost && <Badge tone="warn">Host</Badge>}
                 </li>
               ))}
             </ul>
@@ -107,15 +81,15 @@ function Lobby({ code }: { code: string }) {
         <Card className={`${styles.section} ${styles.rules}`}>
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>Rules</h2>
-            {rules.isOfficial ? <Badge tone="accent">Official</Badge> : <Badge tone="warn">{rules.diffs.length} house {rules.diffs.length === 1 ? 'rule' : 'rules'}</Badge>}
+            <Badge tone={m.rulesBadge.tone}>{m.rulesBadge.label}</Badge>
           </div>
-          {isHost ? (
+          {m.isHost ? (
             <>
               <p className={styles.hint}>You're the host — tweak any rule before starting.</p>
-              <button type="button" className={styles.rulesToggle} onClick={() => setRulesOpen((o) => !o)} aria-expanded={rulesOpen}>
-                {rulesOpen ? 'Hide rule editor' : 'Edit rules'}
+              <button type="button" className={styles.rulesToggle} onClick={m.toggleRules} aria-expanded={m.rulesOpen}>
+                {m.rulesOpen ? 'Hide rule editor' : 'Edit rules'}
               </button>
-              {rulesOpen ? <RuleEditor editor={rules} /> : <RulesSummary editor={rules} onShowAll={() => setRulesOpen(true)} />}
+              {m.rulesOpen ? <RuleEditor editor={rules} /> : <RulesSummary editor={rules} onShowAll={m.showRules} />}
             </>
           ) : (
             <RulesSummary editor={rules} />
@@ -125,15 +99,15 @@ function Lobby({ code }: { code: string }) {
 
       <div className={styles.footer}>
         <div className={styles.footerInner}>
-          <Button variant="ghost" icon="logOut" onClick={leave}>
+          <Button variant="ghost" icon="logOut" onClick={m.leave}>
             Leave
           </Button>
-          {isHost ? (
-            <Button variant="primary" size="lg" onClick={actions.start} disabled={!start.ok} icon="play" className={styles.startBtn}>
-              {start.ok ? `Start game · ${room.seats.length} players` : start.reason}
+          {m.isHost ? (
+            <Button variant="primary" size="lg" onClick={m.start} disabled={!m.canStart} icon="play" className={styles.startBtn}>
+              {m.startLabel}
             </Button>
           ) : (
-            <span className={styles.waiting}>{start.reason}</span>
+            <span className={styles.waiting}>{m.startLabel}</span>
           )}
         </div>
       </div>

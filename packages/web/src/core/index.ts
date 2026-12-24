@@ -157,6 +157,38 @@ export {
   type SeatFixModel,
   type GameOverModel,
 } from './hooks/useOverlays';
+export {
+  controllerBadge,
+  roomStatusBadge,
+  roomPlayersMeta,
+  rulesBadge,
+  ruleControl,
+  ruleField,
+  type BadgeView,
+  type RuleControlView,
+  type RuleField,
+} from './lobbyView';
+export {
+  useLobbyModel,
+  useSeatRowModel,
+  useSeatEditorModel,
+  useAddPlayerModel,
+  useAddSeatBarModel,
+  useShareLink,
+  type LobbyModel,
+  type SeatRowModel,
+  type SeatEditorModel,
+  type AddPlayerModel,
+  type AddSeatBarModel,
+  type ShareLinkModel,
+} from './hooks/useLobby';
+export {
+  useCreateRoomModel,
+  useJoinCodeModel,
+  usePublicRooms,
+  type CreateRoomModel,
+  type JoinCodeModel,
+} from './hooks/useHome';
 export { useTapGuard, isStrayTap, DOUBLE_TAP_MS } from './hooks/useTapGuard';
 
 // Headless UI behaviour (themes own the markup)

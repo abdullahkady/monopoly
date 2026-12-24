@@ -1,5 +1,5 @@
-import { useEffect, useId, useState } from 'react';
-import { PLAYER_COLORS, TOKENS, useActions, type RoomSnapshot, type Seat } from '../../../core';
+import { useId } from 'react';
+import { PLAYER_COLORS, TOKENS, useSeatEditorModel, type RoomSnapshot, type Seat } from '../../../core';
 import { Button } from '../ui/Button';
 import { Field, TextInput } from '../ui/controls';
 import { Icon } from '../ui/Icon';
@@ -60,52 +60,30 @@ export function ColorPicker({ value, taken, onChange }: { value: string; taken: 
 }
 
 export function SeatEditor({ open, onClose, code, room, seat }: { open: boolean; onClose(): void; code: string; room: RoomSnapshot; seat: Seat }) {
-  const actions = useActions(code);
-  const [name, setName] = useState(seat.name);
+  const m = useSeatEditorModel(code, room, seat, open, onClose);
   const nameId = useId();
-  useEffect(() => {
-    if (open) setName(seat.name);
-  }, [open, seat.name]);
-
-  const others = room.seats.filter((s) => s.playerId !== seat.playerId);
-  const takenTokens = new Set<string>(others.map((s) => s.token));
-  const takenColors = new Set(others.map((s) => s.color.toLowerCase()));
-
-  const saveName = () => {
-    const n = name.trim();
-    if (n && n !== seat.name) void actions.updateSeat(seat.playerId, { name: n });
-  };
 
   return (
     <Sheet
       open={open}
-      onClose={() => {
-        saveName();
-        onClose();
-      }}
+      onClose={m.close}
       title="Edit player"
       size="sm"
       footer={
-        <Button
-          variant="primary"
-          onClick={() => {
-            saveName();
-            onClose();
-          }}
-        >
+        <Button variant="primary" onClick={m.close}>
           Done
         </Button>
       }
     >
       <div className={styles.stack}>
         <Field label="Name" htmlFor={nameId}>
-          <TextInput id={nameId} value={name} maxLength={24} onChange={(e) => setName(e.target.value)} onBlur={saveName} />
+          <TextInput id={nameId} value={m.name} maxLength={24} onChange={(e) => m.setName(e.target.value)} onBlur={m.saveName} />
         </Field>
         <Field label="Token">
-          <TokenPicker value={seat.token} taken={takenTokens} onChange={(token) => actions.updateSeat(seat.playerId, { token })} />
+          <TokenPicker value={seat.token} taken={m.takenTokens} onChange={m.setToken} />
         </Field>
         <Field label="Colour">
-          <ColorPicker value={seat.color} taken={takenColors} onChange={(color) => actions.updateSeat(seat.playerId, { color })} />
+          <ColorPicker value={seat.color} taken={m.takenColors} onChange={m.setColor} />
         </Field>
       </div>
     </Sheet>

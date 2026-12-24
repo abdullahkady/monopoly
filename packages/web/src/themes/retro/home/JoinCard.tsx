@@ -1,20 +1,13 @@
-import { useId, useState, type FormEvent } from 'react';
-import { normalizeRoomCode, useAppNavigation } from '../../../core';
+import { useId } from 'react';
+import { useJoinCodeModel } from '../../../core';
 import { Button } from '../ui/Button';
 import { Card, TextInput } from '../ui/controls';
 import { Icon } from '../ui/Icon';
 import styles from './HomeCards.module.css';
 
 export function JoinCard() {
-  const nav = useAppNavigation();
-  const [code, setCode] = useState('');
+  const m = useJoinCodeModel();
   const id = useId();
-  const valid = normalizeRoomCode(code);
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (valid) nav.goToRoom(valid);
-  };
 
   return (
     <Card className={styles.card}>
@@ -27,15 +20,15 @@ export function JoinCard() {
           <p className={styles.cardSub}>Got a 5-letter room code or link from a friend?</p>
         </div>
       </div>
-      <form className={styles.joinRow} onSubmit={submit}>
+      <form className={styles.joinRow} onSubmit={m.submit}>
         <label htmlFor={id} className={styles.srOnly}>
           Room code
         </label>
         <TextInput
           id={id}
           className={styles.codeInput}
-          value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5))}
+          value={m.code}
+          onChange={(e) => m.setCode(e.target.value)}
           placeholder="ABCDE"
           autoCapitalize="characters"
           autoComplete="off"
@@ -43,7 +36,7 @@ export function JoinCard() {
           inputMode="text"
           enterKeyHint="go"
         />
-        <Button type="submit" variant="primary" disabled={!valid}>
+        <Button type="submit" variant="primary" disabled={!m.valid}>
           Join
         </Button>
       </form>

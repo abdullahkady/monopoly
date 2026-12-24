@@ -1,6 +1,6 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { createRoom, useAppNavigation, useNotices, useRulesDraft, useSession } from '../../../core';
+import { useCreateRoomModel } from '../../../core';
 import { RuleEditor } from '../rules/RuleEditor';
 import { Button } from '../ui/Button';
 import { Card, Field, Switch, TextInput } from '../ui/controls';
@@ -8,21 +8,8 @@ import { Icon } from '../ui/Icon';
 import styles from './HomeCards.module.css';
 
 export function CreateRoomCard() {
-  const { displayName } = useSession();
-  const nav = useAppNavigation();
-  const { push } = useNotices();
-  const rules = useRulesDraft();
-  const [name, setName] = useState('');
-  const [isPublic, setIsPublic] = useState(false);
-  const [showRules, setShowRules] = useState(false);
+  const m = useCreateRoomModel();
   const nameId = useId();
-  const placeholder = displayName.trim() ? `${displayName.trim()}'s game` : 'Friday night Monopoly';
-
-  const create = async () => {
-    const res = await createRoom({ name: name.trim() || placeholder, isPublic, rules: rules.overrides });
-    if (res.ok) nav.goToRoom(res.data.code);
-    else push({ level: 'warn', message: res.error });
-  };
 
   return (
     <Card className={styles.card}>
@@ -38,21 +25,21 @@ export function CreateRoomCard() {
 
       <div className={styles.stack}>
         <Field label="Room name" htmlFor={nameId}>
-          <TextInput id={nameId} value={name} onChange={(e) => setName(e.target.value)} placeholder={placeholder} maxLength={40} />
+          <TextInput id={nameId} value={m.name} onChange={(e) => m.setName(e.target.value)} placeholder={m.placeholder} maxLength={40} />
         </Field>
-        <Switch checked={isPublic} onChange={setIsPublic} label="List publicly" description="Anyone can find and join it from the home page. Private rooms are join-by-code only." />
+        <Switch checked={m.isPublic} onChange={m.setIsPublic} label="List publicly" description="Anyone can find and join it from the home page. Private rooms are join-by-code only." />
 
-        <button type="button" className={styles.disclosure} onClick={() => setShowRules((s) => !s)} aria-expanded={showRules}>
+        <button type="button" className={styles.disclosure} onClick={m.toggleRules} aria-expanded={m.showRules}>
           <span>
             House rules
             <span className={styles.disclosureMeta}>
-              {rules.isOfficial ? 'Official rules' : `${rules.diffs.length} change${rules.diffs.length === 1 ? '' : 's'}`}
+              {m.rulesMeta}
             </span>
           </span>
-          <Icon name="chevronDown" size={18} style={{ transform: showRules ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />
+          <Icon name="chevronDown" size={18} style={{ transform: m.showRules ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />
         </button>
         <AnimatePresence initial={false}>
-          {showRules && (
+          {m.showRules && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -60,13 +47,13 @@ export function CreateRoomCard() {
               style={{ overflow: 'hidden' }}
             >
               <div className={styles.rulesBox}>
-                <RuleEditor editor={rules} />
+                <RuleEditor editor={m.rules} />
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <Button variant="primary" size="lg" block onClick={create} iconRight="arrowRight">
+        <Button variant="primary" size="lg" block onClick={m.create} iconRight="arrowRight">
           Create room
         </Button>
       </div>
